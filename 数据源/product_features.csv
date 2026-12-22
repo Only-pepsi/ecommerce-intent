@@ -1,4 +1,4 @@
-﻿product_id,total_revenue,total_sales,completed_count,cancel_count,加购_count,收藏_count,浏览_count,点击_count,conversion_rate,avg_review_score,popularity_score
+﻿product_id,total_revenue,total_sales,completed_count,cancel_count,cart_add_count,fav_count,view_count,click_cnt,conversion_rate,avg_review_score,popularity_score
 P000001,20913.52,10.0,0,0,2,0,10,5,0.2,4.4,114.29
 P000002,11908.76,12.0,3,3,2,0,11,4,0.1818,4.6,112.5
 P000003,96686.95,16.0,3,3,0,1,12,3,0.0,5.0,106.9

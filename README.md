@@ -53,7 +53,7 @@
 | `train_model.py` | 训练：MySQL 读数据 → 预处理 → 逻辑回归 → 保存 `model_lr.pkl` |
 | `evaluate_model.py` | 评估：指标计算 + ROC/混淆矩阵/PR 三联图 + 指标 CSV |
 | `predict_model.py` | 预测：全量打分 → 高意向名单 CSV |
-| `local_pipeline.py` | **本地端到端复现脚本**：不依赖 Hadoop/Hive，用 pandas 等价复现特征工程并真实训练，产出可复现指标（一键复现证据） |
+| `local_pipeline.py` | **本地端到端复现脚本**：不依赖 Hadoop/Hive，用 pandas 等价复现特征工程并真实训练，产出可复现指标（一键复现结果） |
 | `app.py` | Flask Web 平台（8 页面、28 接口） |
 | `config.py` | 统一配置：MySQL 连接信息通过环境变量注入，避免明文硬编码 |
 
@@ -97,7 +97,7 @@
 | 订单特征 `order_cnt / order_total_pay` | `days_before > 15`（窗口外） | 特征，同样隔离未来 |
 | 画像快照 `user_features` | 由窗口外行为/订单派生 | 特征 |
 
-> 关键教训：原数据 `cart_count`/`favorite_count` 是**全时段累计值**，与标签共享同一时间窗口，导致 `cart_count == 历史加购 + 近期加购` 恒成立，模型 AUC 飙到 1.0。修复后必须只保留窗口外的 `hist_cart_cnt`（映射为特征 `cart_cnt`），才是「用过去预测未来」。
+> 关键教训：`user_features` 中的 `cart_count`/`favorite_count` 是**全时段累计值**，与标签共享同一时间窗口，若直接入模会因 `cart_count == 历史加购 + 近期加购` 恒成立而导致 AUC 虚高（实测 1.0）。因此特征只保留窗口外的 `hist_cart_cnt`（映射为特征 `cart_cnt`），才是「用过去预测未来」。
 
 ### 4.2 代理标签（Proxy Label）
 
@@ -214,7 +214,7 @@ python app.py
     ├── train_model.py               # 训练
     ├── evaluate_model.py            # 评估
     ├── predict_model.py             # 预测
-    ├── local_pipeline.py            # 本地端到端复现（核心证据）
+    ├── local_pipeline.py            # 本地端到端复现（核心复现脚本）
     ├── app.py                       # Flask Web 平台
     ├── templates/index.html         # 前端单页（8 页面）
     ├── static/css/style.css         # 样式
