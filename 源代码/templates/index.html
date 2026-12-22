@@ -1,0 +1,2472 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>大数据电商预测平台</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://assets.pyecharts.org/assets/v6/echarts.min.js"></script>
+    <script src="https://assets.pyecharts.org/assets/v6/maps/china.js"></script>
+    <link href="/static/css/style.css" rel="stylesheet">
+</head>
+<body>
+    <div class="d-flex" id="wrapper">
+        <!-- ==================== Sidebar ==================== -->
+        <div id="sidebar-wrapper">
+            <div class="sidebar-accent"></div>
+            <div class="sidebar-logo">
+                <div class="sidebar-logo-icon">
+                    <i class="bi bi-graph-up-arrow"></i>
+                </div>
+                <div>
+                    <div class="sidebar-logo-text">电商预测平台</div>
+                    <div class="sidebar-logo-sub">Big Data Analytics</div>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-item">
+                    <a href="#" class="nav-link active" data-page="dashboard" onclick="showPage('dashboard', this)">
+                        <i class="bi bi-house-door"></i>
+                        <span>首页概览</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="#" class="nav-link" data-page="storage" onclick="showPage('storage', this)">
+                        <i class="bi bi-hdd-stack"></i>
+                        <span>大数据存储</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="#" class="nav-link" data-page="data" onclick="showPage('data', this)">
+                        <i class="bi bi-table"></i>
+                        <span>数据展示</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="#" class="nav-link" data-page="pipeline" onclick="showPage('pipeline', this)">
+                        <i class="bi bi-gear"></i>
+                        <span>数据处理</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="#" class="nav-link" data-page="train" onclick="showPage('train', this)">
+                        <i class="bi bi-cpu"></i>
+                        <span>模型训练</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="#" class="nav-link" data-page="predict" onclick="showPage('predict', this)">
+                        <i class="bi bi-bullseye"></i>
+                        <span>模型预测</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="#" class="nav-link" data-page="evaluate" onclick="showPage('evaluate', this)">
+                        <i class="bi bi-bar-chart-line"></i>
+                        <span>模型评估</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="#" class="nav-link" data-page="env" onclick="showPage('env', this)">
+                        <i class="bi bi-tools"></i>
+                        <span>环境配置</span>
+                    </a>
+                </div>
+            </nav>
+            <div class="sidebar-user">
+                <div class="sidebar-user-avatar">A</div>
+                <div class="sidebar-user-info">
+                    <div class="sidebar-user-name">Admin</div>
+                    <div class="sidebar-user-role">系统管理员</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== Page Content ==================== -->
+        <div id="page-content-wrapper" class="flex-grow-1">
+            <!-- Top Navbar -->
+            <nav class="top-navbar">
+                <div class="navbar-breadcrumb">
+                    <i class="bi bi-house-door"></i>
+                    <span class="breadcrumb-text">平台</span>
+                    <i class="bi bi-chevron-right"></i>
+                    <span class="current-page" id="navbar-page-name">首页概览</span>
+                </div>
+                <div class="navbar-right">
+                    <div class="navbar-status">
+                        <span class="status-dot"></span>
+                        <span>系统在线</span>
+                    </div>
+                    <div class="navbar-notification" title="通知">
+                        <i class="bi bi-bell"></i>
+                        <span class="dot"></span>
+                    </div>
+                    <div class="navbar-clock" id="current-time"></div>
+                </div>
+            </nav>
+
+            <div class="content-area">
+
+                <!-- ==================== Dashboard Page ==================== -->
+                <div class="page-section" id="page-dashboard">
+                    <div class="page-title">
+                        <i class="bi bi-house-door"></i>
+                        首页概览
+                    </div>
+
+                    <!-- Stat Cards Row -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-3">
+                            <div class="stat-card stat-card-primary">
+                                <div class="stat-icon"><i class="bi bi-database"></i></div>
+                                <div>
+                                    <div class="stat-title">数据集数量</div>
+                                    <div class="stat-value" id="dash-datasets-count">0</div>
+                                    <div class="stat-subtitle">CSV 文件总数</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-card stat-card-success">
+                                <div class="stat-icon"><i class="bi bi-hdd-stack"></i></div>
+                                <div>
+                                    <div class="stat-title">HDFS 文件数</div>
+                                    <div class="stat-value" id="dash-hdfs-count">0</div>
+                                    <div class="stat-subtitle">分布式存储文件</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-card stat-card-warning">
+                                <div class="stat-icon"><i class="bi bi-cpu"></i></div>
+                                <div>
+                                    <div class="stat-title">模型状态</div>
+                                    <div class="stat-value" id="dash-model-status">--</div>
+                                    <div class="stat-subtitle">当前训练状态</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-card stat-card-info">
+                                <div class="stat-icon"><i class="bi bi-check-circle"></i></div>
+                                <div>
+                                    <div class="stat-title">最近任务</div>
+                                    <div class="stat-value" id="dash-task-status">--</div>
+                                    <div class="stat-subtitle">最新执行结果</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Tasks + Quick Actions -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-8">
+                            <div class="glass-card">
+                                <div class="card-header">
+                                    <h6><i class="bi bi-clock-history"></i> 最近任务</h6>
+                                    <button class="btn-glass" onclick="refreshDashboard()">
+                                        <i class="bi bi-arrow-clockwise"></i> 刷新
+                                    </button>
+                                </div>
+                                <div class="card-body p-0">
+                                    <div class="table-responsive">
+                                        <table class="data-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>任务ID</th>
+                                                    <th>类型</th>
+                                                    <th>状态</th>
+                                                    <th>消息</th>
+                                                    <th>开始时间</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="dash-recent-tasks">
+                                                <tr><td colspan="5" class="text-center text-muted py-3">暂无任务记录</td></tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="glass-card">
+                                <div class="card-header">
+                                    <h6><i class="bi bi-lightning"></i> 快捷操作</h6>
+                                </div>
+                                <div class="card-body" style="display:flex;flex-direction:column;gap:8px;">
+                                    <button class="quick-action-btn btn-pipeline" onclick="showPage('pipeline', document.querySelector('[data-page=pipeline]'))">
+                                        <i class="bi bi-play-circle"></i> 运行数据管道
+                                    </button>
+                                    <button class="quick-action-btn btn-train" onclick="showPage('train', document.querySelector('[data-page=train]'))">
+                                        <i class="bi bi-cpu"></i> 训练模型
+                                    </button>
+                                    <button class="quick-action-btn btn-predict" onclick="showPage('predict', document.querySelector('[data-page=predict]'))">
+                                        <i class="bi bi-bullseye"></i> 运行预测
+                                    </button>
+                                    <button class="quick-action-btn btn-evaluate" onclick="showPage('evaluate', document.querySelector('[data-page=evaluate]'))">
+                                        <i class="bi bi-bar-chart-line"></i> 评估模型
+                                    </button>
+                                    <button class="quick-action-btn btn-refresh" onclick="refreshDashboard()">
+                                        <i class="bi bi-arrow-clockwise"></i> 刷新概览
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- System Status Row -->
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div class="status-mini-card">
+                                <div class="status-icon hadoop"><i class="bi bi-hdd-rack"></i></div>
+                                <span class="status-name">Hadoop</span>
+                                <span class="status-indicator online" id="status-hadoop"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="status-mini-card">
+                                <div class="status-icon hive"><i class="bi bi-box-seam"></i></div>
+                                <span class="status-name">Hive</span>
+                                <span class="status-indicator online" id="status-hive"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="status-mini-card">
+                                <div class="status-icon mysql"><i class="bi bi-database"></i></div>
+                                <span class="status-name">MySQL</span>
+                                <span class="status-indicator online" id="status-mysql"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== Big Data Storage Page ==================== -->
+                <div class="page-section d-none" id="page-storage">
+                    <div class="page-title">
+                        <i class="bi bi-hdd-stack"></i>
+                        大数据存储
+                    </div>
+
+                    <!-- HDFS Status + Upload -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <div class="hdfs-status-card">
+                                <div style="padding:20px;">
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <h6 style="margin:0;font-weight:600;display:flex;align-items:center;gap:8px;">
+                                            <i class="bi bi-activity" style="color:var(--text-muted);"></i> HDFS 状态
+                                        </h6>
+                                        <button class="btn-glass" onclick="loadHdfsStatus()">
+                                            <i class="bi bi-arrow-clockwise"></i> 刷新
+                                        </button>
+                                    </div>
+                                    <div class="storage-progress mb-3" id="hdfs-storage-bar" style="display:none;">
+                                        <div class="storage-fill" id="hdfs-storage-fill" style="width:0%"></div>
+                                    </div>
+                                    <pre class="log-area" id="hdfs-status-output" style="min-height:150px;">点击刷新按钮加载HDFS状态...</pre>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="glass-card">
+                                <div class="card-header">
+                                    <h6><i class="bi bi-cloud-upload"></i> 上传CSV到HDFS</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="upload-area mb-3" onclick="document.getElementById('hdfs-file-input').click()">
+                                        <div class="upload-icon"><i class="bi bi-cloud-arrow-up"></i></div>
+                                        <div class="upload-text">点击选择本机CSV文件上传到HDFS</div>
+                                        <div class="upload-hint" id="hdfs-file-hint">支持 .csv 格式文件，选择后会自动开始上传</div>
+                                    </div>
+                                    <input type="file" id="hdfs-file-input" accept=".csv,text/csv" style="display:none;" onchange="uploadLocalCsvToHdfs(this)">
+                                    <div class="mb-3">
+                                        <label style="font-size:0.82rem;font-weight:600;color:var(--text-muted);display:block;margin-bottom:6px;">或选择项目目录中的CSV文件</label>
+                                        <select class="form-select" id="hdfs-upload-select">
+                                            <option value="">-- 请选择 --</option>
+                                        </select>
+                                        <div style="font-size:0.75rem;color:var(--text-muted);margin-top:6px;">
+                                            下拉框只显示 PyCharm 项目目录中已有的 CSV；上方大方框可选择电脑本机 CSV。
+                                        </div>
+                                    </div>
+                                    <button class="btn-gradient btn-gradient-primary" onclick="uploadToHdfs()">
+                                        <i class="bi bi-upload"></i> 上传到HDFS
+                                    </button>
+                                    <div class="mt-3" id="hdfs-upload-result"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- HDFS Files + Hive Tables -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-7">
+                            <div class="glass-card">
+                                <div class="card-header">
+                                    <h6><i class="bi bi-folder2-open"></i> HDFS 文件列表</h6>
+                                    <button class="btn-glass" onclick="loadHdfsFiles()">
+                                        <i class="bi bi-arrow-clockwise"></i> 刷新
+                                    </button>
+                                </div>
+                                <div class="card-body p-0">
+                                    <div class="table-responsive">
+                                        <table class="data-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>权限</th>
+                                                    <th>副本</th>
+                                                    <th>所有者</th>
+                                                    <th>大小</th>
+                                                    <th>路径</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="hdfs-files-tbody">
+                                                <tr><td colspan="5" class="text-center text-muted py-3">点击刷新加载文件列表</td></tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-5">
+                            <div class="glass-card mb-3">
+                                <div class="card-header">
+                                    <h6><i class="bi bi-grid"></i> Hive 表列表</h6>
+                                    <button class="btn-glass" onclick="loadHiveTables()">
+                                        <i class="bi bi-arrow-clockwise"></i> 刷新
+                                    </button>
+                                </div>
+                                <div class="card-body">
+                                    <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:10px;">
+                                        每行末尾的眼睛图标是“预览”按钮，点击该行可在下方查看 Hive 表前 20 行数据。
+                                    </div>
+                                    <div id="hive-tables-list">
+                                        <span class="text-muted" style="font-size:0.85rem;">点击刷新加载Hive表</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="glass-card">
+                                <div class="card-header">
+                                    <h6><i class="bi bi-box-arrow-right"></i> 导出到MySQL</h6>
+                                </div>
+                                <div class="card-body">
+                                    <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:12px;">执行 data_pipeline.py 的完整流程，将处理后的 user_model_features 写入 MySQL 数据库。</p>
+                                    <button class="btn-gradient btn-gradient-success" onclick="exportHiveToMysql()">
+                                        <i class="bi bi-box-arrow-right"></i> 执行导出
+                                    </button>
+                                    <div class="mt-3" id="hive-export-result"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Hive Data Preview -->
+                    <div class="glass-card">
+                        <div class="card-header">
+                            <h6><i class="bi bi-eye"></i> Hive 表数据预览</h6>
+                        </div>
+                        <div class="card-body">
+                            <pre class="log-area" id="hive-data-preview" style="min-height:100px;">选择一个Hive表进行预览...</pre>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== Data Display Page ==================== -->
+                <div class="page-section d-none" id="page-data">
+                    <div class="page-title">
+                        <i class="bi bi-table"></i>
+                        数据展示
+                    </div>
+
+                    <!-- Tab Navigation -->
+                    <div class="tab-nav" id="dataTabs">
+                        <button class="tab-link active" onclick="switchDataTab('csv', this)">CSV数据集</button>
+                        <button class="tab-link" onclick="switchDataTab('csvviz', this)">CSV数据可视化</button>
+                        <button class="tab-link" onclick="switchDataTab('mysql', this)">MySQL数据</button>
+                        <button class="tab-link" onclick="switchDataTab('predictions', this)">预测结果</button>
+                        <div class="tab-indicator" id="tabIndicator"></div>
+                    </div>
+
+                    <!-- CSV Tab -->
+                    <div id="data-tab-csv">
+                        <div class="glass-card mb-3">
+                            <div class="card-body">
+                                <div class="d-flex align-items-center justify-content-between gap-3" style="flex-wrap:wrap;">
+                                    <div style="display:flex;align-items:center;gap:12px;flex:1;min-width:200px;">
+                                        <div class="search-bar" style="flex:1;max-width:300px;">
+                                            <i class="bi bi-search"></i>
+                                            <input type="text" placeholder="搜索数据..." id="csv-search" oninput="filterTable('csv-table-body', this.value)">
+                                        </div>
+                                        <select class="form-select" id="csv-select" onchange="loadCsvPreview()" style="max-width:300px;">
+                                            <option value="">-- 请选择CSV文件 --</option>
+                                        </select>
+                                    </div>
+                                    <span class="text-muted small" id="csv-info"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="glass-card">
+                            <div class="card-body p-0">
+                                <div class="table-responsive">
+                                    <table class="data-table">
+                                        <thead id="csv-table-head">
+                                            <tr><th class="text-center text-muted">请先选择一个CSV文件</th></tr>
+                                        </thead>
+                                        <tbody id="csv-table-body">
+                                            <tr><td class="text-center text-muted py-3">-</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CSV Visualization Tab -->
+                    <div id="data-tab-csvviz" class="d-none">
+                        <div class="viz-hero-card mb-3">
+                            <div>
+                                <div class="viz-kicker">CSV Dataset Intelligence</div>
+                                <h5>原始数据集可视化分析</h5>
+                                <p>基于 orders、products、product_features、users 等 CSV，展示订单趋势、商品销量、用户结构与转化率分布。</p>
+                            </div>
+                            <button class="btn-glass" onclick="loadCsvVisualization()">
+                                <i class="bi bi-arrow-clockwise"></i> 刷新可视化
+                            </button>
+                        </div>
+                        <div class="viz-grid">
+                            <div class="viz-card viz-card-wide">
+                                <div class="viz-card-title">近30日订单趋势</div>
+                                <div class="viz-chart" id="csv-chart-order-trend"></div>
+                            </div>
+                            <div class="viz-card">
+                                <div class="viz-card-title">数据集规模</div>
+                                <div class="viz-chart" id="csv-chart-overview"></div>
+                            </div>
+                            <div class="viz-card">
+                                <div class="viz-card-title">销量 TOP10 商品</div>
+                                <div class="viz-chart" id="csv-chart-top-products"></div>
+                            </div>
+                            <div class="viz-card">
+                                <div class="viz-card-title">商品转化率分布</div>
+                                <div class="viz-chart" id="csv-chart-conversion"></div>
+                            </div>
+                            <div class="viz-card">
+                                <div class="viz-card-title">省份用户数分布</div>
+                                <div class="viz-chart viz-chart-map" id="csv-chart-province-map"></div>
+                            </div>
+                            <div class="viz-card">
+                                <div class="viz-card-title">会员等级分布</div>
+                                <div class="viz-chart" id="csv-chart-member"></div>
+                            </div>
+                            <div class="viz-card">
+                                <div class="viz-card-title">订单状态分布</div>
+                                <div class="viz-chart" id="csv-chart-order-status"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- MySQL Tab -->
+                    <div id="data-tab-mysql" class="d-none">
+                        <div class="viz-hero-card mb-3">
+                            <div>
+                                <div class="viz-kicker">Feature Table Analytics</div>
+                                <h5>MySQL 建模特征可视化</h5>
+                                <p>聚焦建模特征表的样本结构、地域分布、行为强度与消费分层。</p>
+                            </div>
+                            <button class="btn-glass" onclick="loadMysqlData(); loadMysqlVisualization();">
+                                <i class="bi bi-arrow-clockwise"></i> 刷新数据与图表
+                            </button>
+                        </div>
+                        <div class="viz-grid mb-3">
+                            <div class="viz-card">
+                                <div class="viz-card-title">样本概览</div>
+                                <div class="viz-chart" id="mysql-chart-label"></div>
+                            </div>
+                            <div class="viz-card">
+                                <div class="viz-card-title">省份用户 TOP10</div>
+                                <div class="viz-chart" id="mysql-chart-province"></div>
+                            </div>
+                            <div class="viz-card">
+                                <div class="viz-card-title">行为强度雷达</div>
+                                <div class="viz-chart" id="mysql-chart-features"></div>
+                            </div>
+                            <div class="viz-card">
+                                <div class="viz-card-title">消费分层</div>
+                                <div class="viz-chart" id="mysql-chart-spent"></div>
+                            </div>
+                        </div>
+                        <div class="glass-card">
+                            <div class="card-header">
+                                <h6><i class="bi bi-database"></i> MySQL user_model_features</h6>
+                                <button class="btn-glass" onclick="loadMysqlData()">
+                                    <i class="bi bi-arrow-clockwise"></i> 刷新
+                                </button>
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="table-responsive">
+                                    <table class="data-table">
+                                        <thead id="mysql-table-head">
+                                            <tr><th class="text-center text-muted">点击刷新加载</th></tr>
+                                        </thead>
+                                        <tbody id="mysql-table-body">
+                                            <tr><td class="text-center text-muted py-3">-</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Predictions Tab -->
+                    <div id="data-tab-predictions" class="d-none">
+                        <div class="viz-hero-card mb-3">
+                            <div>
+                                <div class="viz-kicker">Prediction Insights</div>
+                                <h5>Top50 预测结果可视化</h5>
+                                <p>重点展示用户购买意向概率排行、意向占比与地域聚集情况，辅助识别最值得优先运营的目标用户。</p>
+                            </div>
+                            <button class="btn-glass" onclick="loadPredictions(); loadPredictionVisualization();">
+                                <i class="bi bi-arrow-clockwise"></i> 刷新预测分析
+                            </button>
+                        </div>
+                        <div class="viz-grid mb-3">
+                            <div class="viz-card viz-card-wide">
+                                <div class="viz-card-title">不同阈值下的性能变化（精确率 / 召回率 / F1）</div>
+                                <div class="viz-chart" id="pred-chart-threshold"></div>
+                            </div>
+                            <div class="viz-card">
+                                <div class="viz-card-title">用户购买意向预测分布</div>
+                                <div class="viz-chart" id="pred-chart-intent"></div>
+                            </div>
+                            <div class="viz-card">
+                                <div class="viz-card-title">Top30 高意向用户 vs 全体用户 特征雷达</div>
+                                <div class="viz-chart" id="pred-chart-radar"></div>
+                            </div>
+                            <div class="viz-card">
+                                <div class="viz-card-title">地域聚集 TOP10</div>
+                                <div class="viz-chart" id="pred-chart-city"></div>
+                            </div>
+                        </div>
+                        <div class="glass-card">
+                            <div class="card-header">
+                                <h6><i class="bi bi-people"></i> 预测结果</h6>
+                                <button class="btn-glass" onclick="loadPredictions()">
+                                    <i class="bi bi-arrow-clockwise"></i> 刷新
+                                </button>
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="table-responsive">
+                                    <table class="data-table">
+                                        <thead id="pred-table-head">
+                                            <tr><th class="text-center text-muted">点击刷新加载</th></tr>
+                                        </thead>
+                                        <tbody id="pred-table-body">
+                                            <tr><td class="text-center text-muted py-3">-</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== Data Processing Page ==================== -->
+                <div class="page-section d-none" id="page-pipeline">
+                    <div class="page-title">
+                        <i class="bi bi-gear"></i>
+                        数据处理
+                    </div>
+
+                    <!-- Pipeline Steps Visualization -->
+                    <div class="glass-card mb-3">
+                        <div class="card-body">
+                            <div class="pipeline-steps" id="pipeline-steps">
+                                <div class="pipeline-step" id="pipeline-step-1">
+                                    <div class="pipeline-step-circle"><i class="bi bi-file-earmark-text"></i></div>
+                                    <div class="pipeline-step-label">CSV准备</div>
+                                </div>
+                                <div class="pipeline-step" id="pipeline-step-2">
+                                    <div class="pipeline-step-circle"><i class="bi bi-cloud-upload"></i></div>
+                                    <div class="pipeline-step-label">上传HDFS</div>
+                                </div>
+                                <div class="pipeline-step" id="pipeline-step-3">
+                                    <div class="pipeline-step-circle"><i class="bi bi-grid"></i></div>
+                                    <div class="pipeline-step-label">创建Hive表</div>
+                                </div>
+                                <div class="pipeline-step" id="pipeline-step-4">
+                                    <div class="pipeline-step-circle"><i class="bi bi-database"></i></div>
+                                    <div class="pipeline-step-label">加载数据</div>
+                                </div>
+                                <div class="pipeline-step" id="pipeline-step-5">
+                                    <div class="pipeline-step-circle"><i class="bi bi-magic"></i></div>
+                                    <div class="pipeline-step-label">数据预处理</div>
+                                </div>
+                                <div class="pipeline-step" id="pipeline-step-6">
+                                    <div class="pipeline-step-circle"><i class="bi bi-box-arrow-right"></i></div>
+                                    <div class="pipeline-step-label">导出MySQL</div>
+                                </div>
+                            </div>
+                            <!-- Progress bar -->
+                            <div class="progress-custom" id="pipeline-progress" style="display:none;">
+                                <div class="progress-fill progress-fill-gradient-primary" id="pipeline-progress-fill" style="width:0%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div class="glass-card animated-border" id="pipeline-status-card">
+                                <div class="card-header">
+                                    <h6><i class="bi bi-info-circle"></i> 管道状态</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div id="pipeline-status-display">
+                                        <span class="status-badge status-badge-idle">未运行</span>
+                                    </div>
+                                    <hr style="border-color:rgba(0,0,0,0.06);margin:16px 0;">
+                                    <div class="pipeline-status-row">
+                                        <span>Step 1: CSV文件准备</span>
+                                        <span class="status-badge status-badge-idle" id="pipeline-step1">等待中</span>
+                                    </div>
+                                    <div class="pipeline-status-row">
+                                        <span>Step 2: 上传到HDFS</span>
+                                        <span class="status-badge status-badge-idle" id="pipeline-step2">等待中</span>
+                                    </div>
+                                    <div class="pipeline-status-row">
+                                        <span>Step 3: 创建Hive表</span>
+                                        <span class="status-badge status-badge-idle" id="pipeline-step3">等待中</span>
+                                    </div>
+                                    <div class="pipeline-status-row">
+                                        <span>Step 4: 加载数据到Hive</span>
+                                        <span class="status-badge status-badge-idle" id="pipeline-step4">等待中</span>
+                                    </div>
+                                    <div class="pipeline-status-row">
+                                        <span>Step 5: 数据预处理与特征提取</span>
+                                        <span class="status-badge status-badge-idle" id="pipeline-step5">等待中</span>
+                                    </div>
+                                    <div class="pipeline-status-row">
+                                        <span>Step 6: 导出特征到MySQL</span>
+                                        <span class="status-badge status-badge-idle" id="pipeline-step6">等待中</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-8">
+                            <div class="glass-card">
+                                <div class="card-header">
+                                    <h6><i class="bi bi-terminal"></i> 实时日志</h6>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <button class="btn-glass" onclick="loadPipelineStatus()">
+                                            <i class="bi bi-arrow-clockwise"></i>
+                                        </button>
+                                        <button class="run-btn run-btn-primary idle" onclick="runPipeline()" id="pipeline-run-btn">
+                                            <i class="bi bi-play-fill"></i> 运行管道
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="card-body p-0">
+                                    <pre class="log-area" id="pipeline-log" style="min-height:400px;">等待运行...</pre>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== Model Training Page ==================== -->
+                <div class="page-section d-none" id="page-train">
+                    <div class="page-title">
+                        <i class="bi bi-cpu"></i>
+                        模型训练
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div class="glass-card animated-border" id="train-status-card">
+                                <div class="card-header">
+                                    <h6><i class="bi bi-info-circle"></i> 训练状态</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div id="train-status-display">
+                                        <span class="status-badge status-badge-idle">未运行</span>
+                                    </div>
+                                    <hr style="border-color:rgba(0,0,0,0.06);margin:16px 0;">
+                                    <div class="mb-3">
+                                        <div style="font-size:0.78rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;font-weight:600;margin-bottom:4px;">算法</div>
+                                        <div style="font-size:0.88rem;font-weight:600;color:var(--text-primary);">逻辑回归 (Logistic Regression)</div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <div style="font-size:0.78rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;font-weight:600;margin-bottom:4px;">数据源</div>
+                                        <div style="font-size:0.85rem;color:var(--text-primary);">MySQL user_model_features</div>
+                                    </div>
+                                    <div>
+                                        <div style="font-size:0.78rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;font-weight:600;margin-bottom:4px;">描述</div>
+                                        <p style="font-size:0.82rem;color:var(--text-muted);margin:0;">使用逻辑回归模型对用户购买意向进行预测。训练数据来自MySQL中的user_model_features表。</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Training History -->
+                            <div class="glass-card mt-3">
+                                <div class="card-header">
+                                    <h6><i class="bi bi-clock-history"></i> 训练历史</h6>
+                                </div>
+                                <div class="card-body" id="train-history">
+                                    <span class="text-muted small">暂无训练记录</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-8">
+                            <div class="glass-card">
+                                <div class="card-header">
+                                    <h6><i class="bi bi-terminal"></i> 训练日志</h6>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <button class="btn-glass" onclick="loadTrainStatus()">
+                                            <i class="bi bi-arrow-clockwise"></i>
+                                        </button>
+                                        <button class="run-btn run-btn-success idle" onclick="runTrain()" id="train-run-btn">
+                                            <i class="bi bi-play-fill"></i> 开始训练
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="card-body p-0">
+                                    <pre class="log-area" id="train-log" style="min-height:400px;">等待运行...</pre>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== Model Prediction Page ==================== -->
+                <div class="page-section d-none" id="page-predict">
+                    <div class="page-title">
+                        <i class="bi bi-bullseye"></i>
+                        模型预测
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <div class="glass-card animated-border" id="predict-status-card">
+                                <div class="card-header">
+                                    <h6><i class="bi bi-info-circle"></i> 预测状态</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div id="predict-status-display">
+                                        <span class="status-badge status-badge-idle">未运行</span>
+                                    </div>
+                                    <hr style="border-color:rgba(0,0,0,0.06);margin:16px 0;">
+                                    <p style="font-size:0.82rem;color:var(--text-muted);margin:0;">加载已训练的模型，对所有用户进行购买意向预测，结果保存到model_test_all_user_result.csv。</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-8">
+                            <div class="glass-card">
+                                <div class="card-header">
+                                    <h6><i class="bi bi-terminal"></i> 预测日志</h6>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <button class="btn-glass" onclick="loadPredictStatus()">
+                                            <i class="bi bi-arrow-clockwise"></i>
+                                        </button>
+                                        <button class="run-btn run-btn-warning idle" onclick="runPredict()" id="predict-run-btn">
+                                            <i class="bi bi-play-fill"></i> 开始预测
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="card-body p-0">
+                                    <pre class="log-area" id="predict-log" style="min-height:300px;">等待运行...</pre>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Prediction Results -->
+                    <div class="glass-card">
+                        <div class="card-header">
+                            <h6><i class="bi bi-people"></i> 高意向用户 (Top 30)</h6>
+                            <div class="d-flex align-items-center gap-2">
+                                <button class="btn-glass" onclick="loadPredictions()">
+                                    <i class="bi bi-arrow-clockwise"></i> 刷新
+                                </button>
+                                <button class="btn-gradient btn-gradient-success" onclick="downloadPredictions()">
+                                    <i class="bi bi-download"></i> 下载CSV
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="data-table gradient-table-header">
+                                    <thead id="predict-result-head">
+                                        <tr><th class="text-center" style="background:var(--gradient-primary);color:#fff;">运行预测后查看结果</th></tr>
+                                    </thead>
+                                    <tbody id="predict-result-body">
+                                        <tr><td class="text-center text-muted py-3">-</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== Model Evaluation Page ==================== -->
+                <div class="page-section d-none" id="page-evaluate">
+                    <div class="page-title">
+                        <i class="bi bi-bar-chart-line"></i>
+                        模型评估
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <div class="glass-card animated-border" id="evaluate-status-card">
+                                <div class="card-header">
+                                    <h6><i class="bi bi-info-circle"></i> 评估状态</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div id="evaluate-status-display">
+                                        <span class="status-badge status-badge-idle">未运行</span>
+                                    </div>
+                                    <hr style="border-color:rgba(0,0,0,0.06);margin:16px 0;">
+                                    <button class="run-btn run-btn-info idle w-100" onclick="runEvaluate()" id="evaluate-run-btn" style="width:100%;justify-content:center;">
+                                        <i class="bi bi-play-fill"></i> 开始评估
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-8">
+                            <div class="glass-card">
+                                <div class="card-header">
+                                    <h6><i class="bi bi-terminal"></i> 评估日志</h6>
+                                    <button class="btn-glass" onclick="loadEvaluateStatus()">
+                                        <i class="bi bi-arrow-clockwise"></i> 刷新
+                                    </button>
+                                </div>
+                                <div class="card-body p-0">
+                                    <pre class="log-area" id="evaluate-log" style="min-height:300px;">等待运行...</pre>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Metric Cards -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-2">
+                            <div class="metric-card metric-card-accuracy">
+                                <div class="metric-icon"><i class="bi bi-bullseye"></i></div>
+                                <div class="metric-label">Accuracy</div>
+                                <div class="metric-value" id="metric-accuracy">-</div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="metric-card metric-card-precision">
+                                <div class="metric-icon"><i class="bi bi-crosshair"></i></div>
+                                <div class="metric-label">Precision</div>
+                                <div class="metric-value" id="metric-precision">-</div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="metric-card metric-card-recall">
+                                <div class="metric-icon"><i class="bi bi-arrow-return-left"></i></div>
+                                <div class="metric-label">Recall</div>
+                                <div class="metric-value" id="metric-recall">-</div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="metric-card metric-card-f1">
+                                <div class="metric-icon"><i class="bi bi-speedometer"></i></div>
+                                <div class="metric-label">F1 Score</div>
+                                <div class="metric-value" id="metric-f1">-</div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="metric-card metric-card-auc">
+                                <div class="metric-icon"><i class="bi bi-graph-up"></i></div>
+                                <div class="metric-label">AUC</div>
+                                <div class="metric-value" id="metric-auc">-</div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="glass-card" style="text-align:center;padding:20px;">
+                                <div style="font-size:0.75rem;font-weight:600;text-transform:uppercase;letter-spacing:0.8px;color:var(--text-muted);margin-bottom:12px;">操作</div>
+                                <button class="btn-glass w-100 mb-3" onclick="loadEvaluateMetrics()" style="width:100%;justify-content:center;">
+                                    <i class="bi bi-arrow-clockwise"></i> 刷新指标
+                                </button>
+                                <button class="btn-gradient btn-gradient-success w-100" onclick="downloadMetrics()" style="width:100%;justify-content:center;">
+                                    <i class="bi bi-download"></i> 下载CSV
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Chart Image -->
+                    <div class="chart-area">
+                        <div class="chart-header">
+                            <i class="bi bi-image"></i> 评估图表 (ROC, 混淆矩阵, PR曲线)
+                        </div>
+                        <div class="chart-body">
+                            <img id="evaluate-chart-img" src="" alt="评估图表" class="img-fluid d-none" style="max-height:500px;">
+                            <p class="text-muted" id="evaluate-chart-placeholder">运行评估后显示图表</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== Environment Config Page ==================== -->
+                <div class="page-section d-none" id="page-env">
+                    <div class="page-title">
+                        <i class="bi bi-tools"></i>
+                        环境配置
+                    </div>
+
+                    <!-- System Info Cards -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <div class="env-card">
+                                <div class="env-icon python"><i class="bi bi-filetype-py"></i></div>
+                                <div class="env-label">Python 版本</div>
+                                <div class="env-value" id="env-python">-</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="env-card">
+                                <div class="env-icon hadoop"><i class="bi bi-hdd-rack"></i></div>
+                                <div class="env-label">Hadoop 状态</div>
+                                <div class="env-value" id="env-hadoop">-</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="env-card">
+                                <div class="env-icon hive"><i class="bi bi-box-seam"></i></div>
+                                <div class="env-label">Hive 版本</div>
+                                <div class="env-value" id="env-hive">-</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <div class="env-card">
+                                <div class="env-icon mysql"><i class="bi bi-database"></i></div>
+                                <div class="env-label">MySQL 状态</div>
+                                <div class="env-value" id="env-mysql">-</div>
+                            </div>
+                        </div>
+                        <div class="col-md-8">
+                            <div class="glass-card">
+                                <div class="card-header">
+                                    <h6><i class="bi bi-box-seam"></i> Pip 已安装包</h6>
+                                    <button class="btn-glass" onclick="loadEnvInfo()">
+                                        <i class="bi bi-arrow-clockwise"></i> 刷新
+                                    </button>
+                                </div>
+                                <div class="card-body p-0">
+                                    <pre class="log-area" id="env-pip-list" style="min-height:200px;">点击刷新加载包列表...</pre>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Install Package -->
+                    <div class="glass-card">
+                        <div class="card-header">
+                            <h6><i class="bi bi-plus-circle"></i> 安装包</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-flex align-items-center gap-3" style="flex-wrap:wrap;">
+                                <div style="flex:1;min-width:250px;">
+                                    <label style="font-size:0.82rem;font-weight:600;color:var(--text-muted);display:block;margin-bottom:6px;">包名称</label>
+                                    <input type="text" class="form-control" id="install-package-name" placeholder="例如: flask, pandas, scikit-learn" style="width:100%;">
+                                </div>
+                                <div style="display:flex;align-items:flex-end;gap:8px;">
+                                    <button class="btn-gradient btn-gradient-primary" onclick="installPackage()">
+                                        <i class="bi bi-download"></i> 安装
+                                    </button>
+                                    <span id="install-result"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container position-fixed" style="top:16px;right:16px;" id="toastContainer"></div>
+
+    <script>
+    // ============================================================
+    // Global State
+    // ============================================================
+    var currentTaskPolling = null;
+    var dashboardInterval = null;
+    var currentPage = 'dashboard';
+
+    // ============================================================
+    // Utility Functions
+    // ============================================================
+    function showToast(message, type) {
+        type = type || 'success';
+        var toastClass = type === 'success' ? 'toast-success' : type === 'error' ? 'toast-error' : 'toast-info';
+        var iconClass = type === 'success' ? 'bi-check-circle-fill' : type === 'error' ? 'bi-exclamation-circle-fill' : 'bi-info-circle-fill';
+        var iconColor = type === 'success' ? '#10b981' : type === 'error' ? '#ef4444' : '#4facfe';
+        var toastId = 'toast-' + Date.now();
+        var html = '<div id="' + toastId + '" class="premium-toast ' + toastClass + '" role="alert" style="position:relative;">' +
+                   '<div class="toast-body">' +
+                   '<i class="bi ' + iconClass + '" style="color:' + iconColor + ';font-size:1.1rem;"></i>' +
+                   '<span>' + message + '</span>' +
+                   '</div></div>';
+        document.getElementById('toastContainer').insertAdjacentHTML('beforeend', html);
+        var toastEl = document.getElementById(toastId);
+        setTimeout(function() {
+            toastEl.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+            toastEl.style.opacity = '0';
+            toastEl.style.transform = 'translateX(50px)';
+            setTimeout(function() { toastEl.remove(); }, 300);
+        }, 3500);
+    }
+
+    function formatStatus(status) {
+        if (status === 'running') return '<span class="status-badge status-badge-running">运行中</span>';
+        if (status === 'success') return '<span class="status-badge status-badge-success">成功</span>';
+        if (status === 'failed') return '<span class="status-badge status-badge-failed">失败</span>';
+        return '<span class="status-badge status-badge-idle">' + (status || '未知') + '</span>';
+    }
+
+    function apiGet(url, callback) {
+        fetch(url)
+            .then(function(resp) { return resp.json(); })
+            .then(function(data) {
+                if (callback) callback(data);
+            })
+            .catch(function(err) {
+                console.error('API Error:', err);
+                showToast('请求失败: ' + err.message, 'error');
+            });
+    }
+
+    function apiPost(url, body, callback) {
+        fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+        })
+        .then(function(resp) { return resp.json(); })
+        .then(function(data) {
+            if (callback) callback(data);
+        })
+        .catch(function(err) {
+            console.error('API Error:', err);
+            showToast('请求失败: ' + err.message, 'error');
+        });
+    }
+
+    // ============================================================
+    // Counting Animation
+    // ============================================================
+    function animateCount(element, target) {
+        var start = 0;
+        var duration = 1200;
+        var startTime = null;
+        var isFloat = String(target).indexOf('.') >= 0;
+
+        function step(timestamp) {
+            if (!startTime) startTime = timestamp;
+            var progress = Math.min((timestamp - startTime) / duration, 1);
+            var eased = 1 - Math.pow(1 - progress, 3);
+            var current = start + (target - start) * eased;
+            element.textContent = isFloat ? current.toFixed(2) : Math.round(current);
+            if (progress < 1) {
+                requestAnimationFrame(step);
+            }
+        }
+        requestAnimationFrame(step);
+    }
+
+    // ============================================================
+    // Table Filter
+    // ============================================================
+    function filterTable(tbodyId, query) {
+        var tbody = document.getElementById(tbodyId);
+        if (!tbody) return;
+        var rows = tbody.querySelectorAll('tr');
+        query = query.toLowerCase();
+        for (var i = 0; i < rows.length; i++) {
+            var text = rows[i].textContent.toLowerCase();
+            rows[i].style.display = text.indexOf(query) >= 0 ? '' : 'none';
+        }
+    }
+
+    // ============================================================
+    // Tab Indicator Animation
+    // ============================================================
+    function updateTabIndicator(tabNav, activeLink) {
+        var indicator = tabNav.querySelector('.tab-indicator');
+        if (!indicator || !activeLink) return;
+        var rect = activeLink.getBoundingClientRect();
+        var navRect = tabNav.getBoundingClientRect();
+        indicator.style.left = (rect.left - navRect.left) + 'px';
+        indicator.style.width = rect.width + 'px';
+    }
+
+    // ============================================================
+    // Page Navigation
+    // ============================================================
+    var pageNames = {
+        'dashboard': '首页概览',
+        'storage': '大数据存储',
+        'data': '数据展示',
+        'pipeline': '数据处理',
+        'train': '模型训练',
+        'predict': '模型预测',
+        'evaluate': '模型评估',
+        'env': '环境配置'
+    };
+
+    function showPage(pageName, el) {
+        // Hide all pages with fade out
+        var pages = document.querySelectorAll('.page-section');
+        for (var i = 0; i < pages.length; i++) {
+            pages[i].classList.add('d-none');
+        }
+        // Show target page
+        var target = document.getElementById('page-' + pageName);
+        if (target) {
+            target.classList.remove('d-none');
+            // Re-trigger animation
+            target.style.animation = 'none';
+            target.offsetHeight; // force reflow
+            target.style.animation = '';
+        }
+
+        // Update sidebar active state
+        var links = document.querySelectorAll('#sidebar-wrapper .nav-link');
+        for (var i = 0; i < links.length; i++) {
+            links[i].classList.remove('active');
+        }
+        if (el) el.classList.add('active');
+
+        // Update navbar breadcrumb
+        document.getElementById('navbar-page-name').textContent = pageNames[pageName] || pageName;
+
+        currentPage = pageName;
+
+        // Load page-specific data
+        if (pageName === 'dashboard') refreshDashboard();
+        if (pageName === 'storage') { loadHdfsStatus(); loadHdfsFiles(); loadHiveTables(); loadDatasetsForSelect('hdfs-upload-select'); }
+        if (pageName === 'data') { loadDatasetsForSelect('csv-select'); setTimeout(function() { updateTabIndicator(document.getElementById('dataTabs'), document.querySelector('#dataTabs .tab-link.active')); }, 100); }
+        if (pageName === 'pipeline') loadPipelineStatus();
+        if (pageName === 'train') loadTrainStatus();
+        if (pageName === 'predict') { loadPredictStatus(); loadPredictions(); }
+        if (pageName === 'evaluate') { loadEvaluateStatus(); loadEvaluateMetrics(); loadEvaluateChart(); }
+        if (pageName === 'env') loadEnvInfo();
+    }
+
+    // ============================================================
+    // Dashboard
+    // ============================================================
+    function refreshDashboard() {
+        // Load datasets count
+        apiGet('/api/datasets', function(data) {
+            var count = data.success ? data.files.length : 0;
+            var el = document.getElementById('dash-datasets-count');
+            animateCount(el, count);
+        });
+
+        // Load HDFS files count
+        apiGet('/api/hdfs/files', function(data) {
+            var count = data.success ? data.count : 0;
+            var el = document.getElementById('dash-hdfs-count');
+            animateCount(el, count);
+        });
+
+        // Load model status
+        apiGet('/api/train/status', function(data) {
+            var el = document.getElementById('dash-model-status');
+            if (data.status && data.status.status !== 'idle') {
+                el.innerHTML = formatStatus(data.status.status);
+            } else {
+                el.innerHTML = '<span style="font-size:0.75rem;opacity:0.8;">未训练</span>';
+            }
+        });
+
+        // Load recent tasks
+        apiGet('/api/tasks', function(data) {
+            if (data.success && data.tasks.length > 0) {
+                var lastTask = data.tasks[0];
+                document.getElementById('dash-task-status').innerHTML = formatStatus(lastTask.status);
+
+                var tbody = document.getElementById('dash-recent-tasks');
+                var html = '';
+                var recent = data.tasks.slice(0, 10);
+                for (var i = 0; i < recent.length; i++) {
+                    var t = recent[i];
+                    html += '<tr>' +
+                            '<td><code>' + t.task_id + '</code></td>' +
+                            '<td>' + t.type + '</td>' +
+                            '<td>' + formatStatus(t.status) + '</td>' +
+                            '<td class="text-truncate" style="max-width:200px;">' + (t.message || '') + '</td>' +
+                            '<td class="small">' + t.start_time + '</td>' +
+                            '</tr>';
+                }
+                tbody.innerHTML = html;
+            } else {
+                document.getElementById('dash-task-status').innerHTML = '<span style="font-size:0.75rem;opacity:0.8;">无</span>';
+                document.getElementById('dash-recent-tasks').innerHTML = '<tr><td colspan="5" class="text-center text-muted py-3">暂无任务记录</td></tr>';
+            }
+        });
+    }
+
+    // ============================================================
+    // Big Data Storage
+    // ============================================================
+    function loadHdfsStatus() {
+        document.getElementById('hdfs-status-output').textContent = '加载中...';
+        apiGet('/api/hdfs/status', function(data) {
+            if (data.success) {
+                document.getElementById('hdfs-status-output').textContent = data.report;
+                // Try to parse storage info for progress bar
+                if (data.storage && data.storage_percent) {
+                    document.getElementById('hdfs-storage-bar').style.display = 'block';
+                    setTimeout(function() {
+                        document.getElementById('hdfs-storage-fill').style.width = data.storage_percent + '%';
+                    }, 100);
+                }
+            } else {
+                document.getElementById('hdfs-status-output').textContent = '加载失败: ' + (data.message || '');
+            }
+        });
+    }
+
+    function loadHdfsFiles() {
+        apiGet('/api/hdfs/files', function(data) {
+            var tbody = document.getElementById('hdfs-files-tbody');
+            if (data.success && data.files.length > 0) {
+                var html = '';
+                for (var i = 0; i < data.files.length; i++) {
+                    var f = data.files[i];
+                    html += '<tr>' +
+                            '<td><code>' + f.permission + '</code></td>' +
+                            '<td>' + f.replication + '</td>' +
+                            '<td>' + f.owner + '</td>' +
+                            '<td>' + f.size + '</td>' +
+                            '<td><code>' + f.path + '</code></td>' +
+                            '</tr>';
+                }
+                tbody.innerHTML = html;
+            } else {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-3">无文件或加载失败</td></tr>';
+            }
+        });
+    }
+
+    function loadDatasetsForSelect(selectId) {
+        apiGet('/api/datasets', function(data) {
+            var select = document.getElementById(selectId);
+            var currentVal = select.value;
+            var html = '<option value="">-- 请选择 --</option>';
+            if (data.success) {
+                for (var i = 0; i < data.files.length; i++) {
+                    var f = data.files[i];
+                    html += '<option value="' + f.name + '">' + f.name + ' (' + f.size_human + ')</option>';
+                }
+            }
+            select.innerHTML = html;
+            if (currentVal) select.value = currentVal;
+        });
+    }
+
+    function uploadToHdfs() {
+        var filename = document.getElementById('hdfs-upload-select').value;
+        if (!filename) {
+            showToast('请先选择一个CSV文件', 'error');
+            return;
+        }
+        apiPost('/api/hdfs/upload', { filename: filename }, function(data) {
+            if (data.success) {
+                showToast('上传任务已启动', 'success');
+                startTaskPolling(data.task_id, function() { loadHdfsFiles(); });
+            } else {
+                showToast(data.message || '上传失败', 'error');
+            }
+        });
+    }
+
+    function uploadLocalCsvToHdfs(input) {
+        if (!input.files || input.files.length === 0) return;
+
+        var file = input.files[0];
+        var hint = document.getElementById('hdfs-file-hint');
+        var result = document.getElementById('hdfs-upload-result');
+
+        if (!file.name.toLowerCase().endsWith('.csv')) {
+            showToast('只支持上传CSV文件', 'error');
+            input.value = '';
+            return;
+        }
+
+        hint.textContent = '已选择：' + file.name;
+        result.innerHTML = '<div class="alert alert-info py-2 mb-0">正在上传 ' + file.name + ' 到服务器并写入 HDFS...</div>';
+
+        var formData = new FormData();
+        formData.append('file', file);
+
+        fetch('/api/hdfs/upload-file', {
+            method: 'POST',
+            body: formData
+        })
+        .then(function(resp) { return resp.json(); })
+        .then(function(data) {
+            if (data.success) {
+                showToast('上传任务已启动：' + data.filename, 'success');
+                result.innerHTML = '<div class="alert alert-success py-2 mb-0">' + data.message + '</div>';
+                startTaskPolling(data.task_id, function() {
+                    loadHdfsFiles();
+                    loadDatasetsForSelect('hdfs-upload-select');
+                });
+            } else {
+                result.innerHTML = '<div class="alert alert-danger py-2 mb-0">' + (data.message || '上传失败') + '</div>';
+                showToast(data.message || '上传失败', 'error');
+            }
+            input.value = '';
+        })
+        .catch(function(err) {
+            result.innerHTML = '<div class="alert alert-danger py-2 mb-0">上传请求失败：' + err.message + '</div>';
+            showToast('上传请求失败: ' + err.message, 'error');
+            input.value = '';
+        });
+    }
+
+    function loadHiveTables() {
+        apiGet('/api/hive/tables', function(data) {
+            var container = document.getElementById('hive-tables-list');
+            if (data.success && data.tables.length > 0) {
+                var html = '';
+                for (var i = 0; i < data.tables.length; i++) {
+                    var t = data.tables[i];
+                    html += '<div class="hive-table-card" onclick="previewHiveTable(\'' + t + '\')">' +
+                            '<span class="table-name"><i class="bi bi-table"></i> ' + t + '</span>' +
+                            '<i class="bi bi-eye preview-icon"></i>' +
+                            '</div>';
+                }
+                container.innerHTML = html;
+            } else {
+                container.innerHTML = '<span class="text-muted" style="font-size:0.85rem;">无Hive表或加载失败</span>';
+            }
+        });
+    }
+
+    function previewHiveTable(tableName) {
+        document.getElementById('hive-data-preview').textContent = '加载 ' + tableName + ' 数据中...';
+        apiGet('/api/hive/data/' + tableName, function(data) {
+            if (data.success) {
+                document.getElementById('hive-data-preview').textContent = data.raw_output;
+            } else {
+                document.getElementById('hive-data-preview').textContent = '加载失败: ' + (data.message || '');
+            }
+        });
+    }
+
+    function exportHiveToMysql() {
+        apiPost('/api/hive/mysql-export', {}, function(data) {
+            if (data.success) {
+                showToast('导出任务已启动', 'success');
+                startTaskPolling(data.task_id);
+            } else {
+                showToast(data.message || '导出失败', 'error');
+            }
+        });
+    }
+
+    // ============================================================
+    // Data Display
+    // ============================================================
+    function switchDataTab(tabName, el) {
+        var tabs = ['csv', 'csvviz', 'mysql', 'predictions'];
+        for (var i = 0; i < tabs.length; i++) {
+            document.getElementById('data-tab-' + tabs[i]).classList.add('d-none');
+        }
+        document.getElementById('data-tab-' + tabName).classList.remove('d-none');
+
+        var navLinks = document.querySelectorAll('#dataTabs .tab-link');
+        for (var i = 0; i < navLinks.length; i++) {
+            navLinks[i].classList.remove('active');
+        }
+        if (el) el.classList.add('active');
+
+        // Update tab indicator
+        updateTabIndicator(document.getElementById('dataTabs'), el);
+
+        if (tabName === 'csvviz') loadCsvVisualization();
+        if (tabName === 'mysql') { loadMysqlData(); loadMysqlVisualization(); }
+        if (tabName === 'predictions') { loadPredictions(); loadPredictionVisualization(); }
+        setTimeout(resizeAllCharts, 180);
+    }
+
+    function resizeAllCharts() {
+        if (typeof echarts === 'undefined') return;
+        var chartEls = document.querySelectorAll('.viz-chart');
+        for (var i = 0; i < chartEls.length; i++) {
+            var instance = echarts.getInstanceByDom(chartEls[i]);
+            if (instance) {
+                try { instance.resize(); } catch (e) {}
+            }
+        }
+    }
+
+    function formatCellValue(value) {
+        if (value === null || value === undefined) return '<span class="cell-empty">-</span>';
+        if (value === '') return '';
+        return value;
+    }
+
+    function formatFour(value) {
+        var num = parseFloat(value);
+        if (isNaN(num)) return value;
+        return num.toFixed(4);
+    }
+
+    function getChart(elId) {
+        var el = document.getElementById(elId);
+        if (!el || typeof echarts === 'undefined') return null;
+        if (!el.style.height) el.style.height = '340px';
+        var oldChart = echarts.getInstanceByDom(el);
+        if (oldChart) oldChart.dispose();
+        var chart = echarts.init(el, null, { renderer: 'canvas' });
+        setTimeout(function() {
+            try { chart.resize(); } catch (e) {}
+        }, 80);
+        return chart;
+    }
+
+    function applyChartOption(chart, option) {
+        if (!chart) return;
+        chart.setOption(option, true);
+        setTimeout(function() {
+            try { chart.resize(); } catch (e) {}
+        }, 120);
+        setTimeout(function() {
+            try { chart.resize(); } catch (e) {}
+        }, 450);
+    }
+
+    function setFallback(elId, html) {
+        var el = document.getElementById(elId);
+        if (!el) return;
+        el.innerHTML = html;
+    }
+
+    function renderFallbackEmpty(elId, text) {
+        setFallback(elId, '<div class="viz-empty">' + (text || '暂无可视化数据') + '</div>');
+    }
+
+    function renderFallbackBar(elId, data, color, horizontal) {
+        data = data || [];
+        if (!data.length) return renderFallbackEmpty(elId, '暂无图表数据');
+        var max = Math.max.apply(null, data.map(function(x) { return Number(x.value) || 0; })) || 1;
+        var rows = data.map(function(item) {
+            var value = Number(item.value) || 0;
+            var pct = Math.max(value / max * 100, 2);
+            return '<div class="fb-bar-row">' +
+                '<div class="fb-bar-name" title="' + item.name + '">' + item.name + '</div>' +
+                '<div class="fb-bar-track"><div class="fb-bar-fill" style="width:' + pct + '%;background:' + (color || '#6366f1') + ';"></div></div>' +
+                '<div class="fb-bar-value">' + value + '</div>' +
+                '</div>';
+        }).join('');
+        setFallback(elId, '<div class="fb-bar-list ' + (horizontal ? 'fb-horizontal' : '') + '">' + rows + '</div>');
+    }
+
+    function renderFallbackLine(elId, xData, seriesList) {
+        xData = xData || [];
+        seriesList = seriesList || [];
+        if (!xData.length || !seriesList.length) return renderFallbackEmpty(elId, '暂无折线图数据');
+        var width = 720, height = 260, left = 45, top = 20, right = 25, bottom = 40;
+        var allValues = [];
+        for (var s = 0; s < seriesList.length; s++) allValues = allValues.concat(seriesList[s].data || []);
+        var max = Math.max.apply(null, allValues.map(Number)) || 1;
+        var min = Math.min.apply(null, allValues.map(Number));
+        if (min > 0) min = 0;
+        var plotW = width - left - right, plotH = height - top - bottom;
+        function point(v, i) {
+            var x = left + (xData.length === 1 ? plotW / 2 : i * plotW / (xData.length - 1));
+            var y = top + plotH - ((Number(v) - min) / (max - min || 1)) * plotH;
+            return x.toFixed(1) + ',' + y.toFixed(1);
+        }
+        var lines = seriesList.map(function(ser) {
+            var pts = (ser.data || []).map(point).join(' ');
+            return '<polyline points="' + pts + '" fill="none" stroke="' + ser.color + '" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>';
+        }).join('');
+        var legend = seriesList.map(function(ser) {
+            return '<span><i style="background:' + ser.color + '"></i>' + ser.name + '</span>';
+        }).join('');
+        var svg = '<svg viewBox="0 0 ' + width + ' ' + height + '" class="fb-svg">' +
+            '<line x1="' + left + '" y1="' + (top + plotH) + '" x2="' + (left + plotW) + '" y2="' + (top + plotH) + '" stroke="#cbd5e1"/>' +
+            '<line x1="' + left + '" y1="' + top + '" x2="' + left + '" y2="' + (top + plotH) + '" stroke="#cbd5e1"/>' +
+            lines +
+            '<text x="' + left + '" y="' + (height - 8) + '" fill="#64748b" font-size="12">' + xData[0] + '</text>' +
+            '<text x="' + (left + plotW - 40) + '" y="' + (height - 8) + '" fill="#64748b" font-size="12">' + xData[xData.length - 1] + '</text>' +
+            '</svg>';
+        setFallback(elId, '<div class="fb-line-wrap">' + svg + '<div class="fb-legend">' + legend + '</div></div>');
+    }
+
+    function renderFallbackPie(elId, data) {
+        data = data || [];
+        if (!data.length) return renderFallbackEmpty(elId, '暂无饼图数据');
+        var total = data.reduce(function(sum, x) { return sum + (Number(x.value) || 0); }, 0) || 1;
+        var colors = ['#ff7f0e', '#1f77b4', '#6366f1', '#10b981', '#f59e0b'];
+        var items = data.map(function(item, idx) {
+            var pct = ((Number(item.value) || 0) / total * 100).toFixed(2);
+            return '<div class="fb-pie-item"><span style="background:' + colors[idx % colors.length] + '"></span>' +
+                '<b>' + item.name + '</b><em>' + item.value + ' 人 / ' + pct + '%</em></div>';
+        }).join('');
+        setFallback(elId, '<div class="fb-pie-list">' + items + '</div>');
+    }
+
+    function renderLineChart(elId, title, xData, yData, color) {
+        var chart = getChart(elId);
+        if (!chart) return renderFallbackLine(elId, xData, [{ name: title, data: yData, color: color || '#6366f1' }]);
+        applyChartOption(chart, {
+            color: [color || '#6366f1'],
+            tooltip: { trigger: 'axis' },
+            grid: { left: 44, right: 24, top: 36, bottom: 52 },
+            xAxis: { type: 'category', data: xData, axisLabel: { rotate: 35, color: '#64748b' } },
+            yAxis: { type: 'value', axisLabel: { color: '#64748b' }, splitLine: { lineStyle: { color: '#e2e8f0' } } },
+            series: [{
+                name: title,
+                type: 'line',
+                smooth: true,
+                symbolSize: 7,
+                data: yData,
+                areaStyle: { opacity: 0.16 },
+                lineStyle: { width: 3 }
+            }]
+        });
+    }
+
+    function renderBarChart(elId, title, data, color, horizontal) {
+        var chart = getChart(elId);
+        if (!chart) return renderFallbackBar(elId, data, color, horizontal);
+        var names = data.map(function(x) { return x.name; });
+        var values = data.map(function(x) { return x.value; });
+        applyChartOption(chart, {
+            color: [color || '#6366f1'],
+            tooltip: { trigger: 'axis' },
+            grid: { left: horizontal ? 100 : 46, right: 24, top: 36, bottom: horizontal ? 30 : 70 },
+            xAxis: horizontal ? { type: 'value', splitLine: { lineStyle: { color: '#e2e8f0' } } } : { type: 'category', data: names, axisLabel: { rotate: 35, color: '#64748b' } },
+            yAxis: horizontal ? { type: 'category', data: names.reverse(), axisLabel: { color: '#64748b' } } : { type: 'value', splitLine: { lineStyle: { color: '#e2e8f0' } } },
+            series: [{
+                name: title,
+                type: 'bar',
+                data: horizontal ? values.reverse() : values,
+                barMaxWidth: 28,
+                itemStyle: { borderRadius: horizontal ? [0, 8, 8, 0] : [8, 8, 0, 0] }
+            }]
+        });
+    }
+
+    function renderTopProductSalesChart(elId, data) {
+        if (!data || data.length === 0) {
+            var el = document.getElementById(elId);
+            if (el) {
+                el.innerHTML = '<div class="viz-empty">暂无销量TOP10数据，请检查 product_features.csv 与 products.csv 是否存在 product_id / total_sales / product_name 字段。</div>';
+            }
+            return;
+        }
+        var chart = getChart(elId);
+        if (!chart) return renderFallbackBar(elId, data, '#2E86AB', false);
+        var names = (data || []).map(function(x) { return x.name; });
+        var values = (data || []).map(function(x) { return x.value; });
+        applyChartOption(chart, {
+            color: ['#2E86AB'],
+            tooltip: {
+                trigger: 'axis',
+                formatter: function(params) {
+                    var p = params[0];
+                    return '商品：' + p.name + '<br/>销量：' + p.value;
+                }
+            },
+            grid: { left: 56, right: 28, top: 34, bottom: 92 },
+            xAxis: {
+                type: 'category',
+                data: names,
+                axisLabel: { rotate: 30, color: '#475569', fontSize: 11, interval: 0 },
+                axisLine: { lineStyle: { color: '#cbd5e1' } }
+            },
+            yAxis: {
+                type: 'value',
+                name: '销量',
+                axisLabel: { color: '#64748b' },
+                axisLine: { lineStyle: { color: '#cbd5e1' } },
+                splitLine: { lineStyle: { color: '#e2e8f0' } }
+            },
+            series: [{
+                name: '销量',
+                type: 'bar',
+                data: values,
+                barMaxWidth: 34,
+                label: { show: true, position: 'top', color: '#334155', fontSize: 11 },
+                itemStyle: {
+                    borderRadius: [6, 6, 0, 0],
+                    color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                        { offset: 0, color: '#2E86AB' },
+                        { offset: 1, color: '#8ecae6' }
+                    ])
+                }
+            }]
+        });
+    }
+
+    function renderPieChart(elId, title, data) {
+        var chart = getChart(elId);
+        if (!chart) return renderFallbackPie(elId, data);
+        applyChartOption(chart, {
+            tooltip: { trigger: 'item' },
+            legend: { bottom: 0, textStyle: { color: '#64748b' } },
+            series: [{
+                name: title,
+                type: 'pie',
+                radius: ['42%', '68%'],
+                center: ['50%', '45%'],
+                avoidLabelOverlap: true,
+                itemStyle: { borderRadius: 8, borderColor: '#fff', borderWidth: 2 },
+                label: { formatter: '{b}\n{d}%' },
+                data: data
+            }]
+        });
+    }
+
+    function renderIntentPieChart(elId, title, data) {
+        var chart = getChart(elId);
+        if (!chart) return renderFallbackPie(elId, data);
+        applyChartOption(chart, {
+            color: ['#ff7f0e', '#1f77b4'],
+            tooltip: { trigger: 'item', formatter: '{b}<br/>人数：{c}<br/>占比：{d}%' },
+            legend: { bottom: 2, textStyle: { color: '#64748b' } },
+            series: [{
+                name: title,
+                type: 'pie',
+                radius: '68%',
+                center: ['50%', '46%'],
+                selectedMode: 'single',
+                selectedOffset: 12,
+                data: (data || []).map(function(item, idx) {
+                    return {
+                        name: item.name,
+                        value: item.value,
+                        selected: idx === 0
+                    };
+                }),
+                label: { formatter: '{b}\n{d}%', color: '#334155', fontWeight: 600 },
+                itemStyle: {
+                    borderColor: '#ffffff',
+                    borderWidth: 4,
+                    shadowBlur: 16,
+                    shadowColor: 'rgba(15, 23, 42, 0.16)'
+                }
+            }]
+        });
+    }
+
+    function renderHistogram(elId, title, hist, color) {
+        var chart = getChart(elId);
+        if (!chart) {
+            var items = (hist.labels || []).map(function(name, i) { return { name: name, value: (hist.values || [])[i] || 0 }; });
+            return renderFallbackBar(elId, items, color || '#8b5cf6', false);
+        }
+        applyChartOption(chart, {
+            color: [color || '#8b5cf6'],
+            tooltip: { trigger: 'axis' },
+            grid: { left: 46, right: 24, top: 36, bottom: 76 },
+            xAxis: { type: 'category', data: hist.labels || [], axisLabel: { rotate: 45, color: '#64748b', fontSize: 10 } },
+            yAxis: { type: 'value', splitLine: { lineStyle: { color: '#e2e8f0' } } },
+            series: [{
+                name: title,
+                type: 'bar',
+                data: hist.values || [],
+                barMaxWidth: 24,
+                itemStyle: { borderRadius: [7, 7, 0, 0] }
+            }]
+        });
+    }
+
+
+
+    function renderChinaMap(elId, title, data, maxValue) {
+        var chart = getChart(elId);
+        if (!chart) return renderFallbackBar(elId, (data || []).sort(function(a, b) { return b.value - a.value; }).slice(0, 12), '#1A6D3C', true);
+        if (!echarts.getMap || !echarts.getMap('china')) {
+            return renderFallbackBar(elId, (data || []).sort(function(a, b) { return b.value - a.value; }).slice(0, 12), '#1A6D3C', true);
+        }
+        applyChartOption(chart, {
+            tooltip: { trigger: 'item', formatter: '省份：{b}<br/>用户数：{c} 人' },
+            visualMap: {
+                min: 0,
+                max: maxValue || 1,
+                left: 20,
+                bottom: 20,
+                inRange: { color: ['#e8f8f5', '#82e0aa', '#1a6d3c'] },
+                textStyle: { color: '#475569' }
+            },
+            series: [{
+                name: title,
+                type: 'map',
+                map: 'china',
+                roam: true,
+                zoom: 1.1,
+                label: { show: false },
+                itemStyle: { borderColor: '#ffffff', borderWidth: 1 },
+                emphasis: {
+                    label: { show: true, color: '#0f172a' },
+                    itemStyle: { areaColor: '#22c55e' }
+                },
+                data: data || []
+            }]
+        });
+    }
+
+    function renderRadarChart(elId, title, items) {
+        var chart = getChart(elId);
+        if (!chart) return renderFallbackBar(elId, items || [], '#6366f1', false);
+        applyChartOption(chart, {
+            tooltip: {},
+            radar: {
+                radius: '62%',
+                indicator: items.map(function(x) { return { name: x.name, max: x.max || 1 }; }),
+                axisName: { color: '#475569' },
+                splitLine: { lineStyle: { color: '#e2e8f0' } },
+                splitArea: { areaStyle: { color: ['rgba(99,102,241,0.04)', 'rgba(14,165,233,0.04)'] } }
+            },
+            series: [{
+                name: title,
+                type: 'radar',
+                data: [{
+                    value: items.map(function(x) { return x.value; }),
+                    name: title,
+                    areaStyle: { color: 'rgba(99,102,241,0.22)' },
+                    lineStyle: { color: '#6366f1', width: 3 },
+                    itemStyle: { color: '#6366f1' }
+                }]
+            }]
+        });
+    }
+
+    function renderKpiPanel(elId, items) {
+        var el = document.getElementById(elId);
+        if (!el) return;
+        el.innerHTML = '<div class="viz-kpi-grid">' + items.map(function(item) {
+            return '<div class="viz-kpi-item">' +
+                   '<div class="viz-kpi-label">' + item.label + '</div>' +
+                   '<div class="viz-kpi-value">' + item.value + '</div>' +
+                   '<div class="viz-kpi-sub">' + (item.sub || '') + '</div>' +
+                   '</div>';
+        }).join('') + '</div>';
+    }
+
+    function loadCsvVisualization() {
+        apiGet('/api/datasets/visualization', function(data) {
+            if (!data.success) {
+                showToast(data.message || 'CSV可视化加载失败', 'error');
+                return;
+            }
+            renderLineChart('csv-chart-order-trend', '每日订单量', data.order_trend.dates, data.order_trend.values, '#2563eb');
+            renderBarChart('csv-chart-overview', '数据集行数', data.overview, '#0f766e', false);
+            renderTopProductSalesChart('csv-chart-top-products', data.top_products);
+            renderHistogram('csv-chart-conversion', '商品数', data.conversion_histogram, '#db2777');
+            renderChinaMap('csv-chart-province-map', '省份用户数', data.province_map, data.province_map_max);
+            renderBarChart('csv-chart-member', '人数', data.member_levels, '#f59e0b', false);
+            renderPieChart('csv-chart-order-status', '订单状态', data.order_status);
+        });
+    }
+
+    function loadMysqlVisualization() {
+        apiGet('/api/mysql/visualization', function(data) {
+            if (!data.success) {
+                showToast(data.message || 'MySQL可视化加载失败', 'error');
+                return;
+            }
+            renderKpiPanel('mysql-chart-label', [
+                { label: '总用户数', value: data.summary.total_users, sub: '建模样本' },
+                { label: '正样本率', value: data.summary.positive_rate + '%', sub: 'label=1' },
+                { label: '平均消费', value: data.summary.avg_spent, sub: 'total_spent' },
+                { label: '平均订单', value: data.summary.avg_order_cnt, sub: 'order_cnt' }
+            ]);
+            renderBarChart('mysql-chart-province', '用户数', data.province, '#2563eb', true);
+            renderRadarChart('mysql-chart-features', '行为强度', data.behavior_profile);
+            renderPieChart('mysql-chart-spent', '消费分层', data.value_segments);
+        });
+    }
+
+    function loadPredictionVisualization() {
+        apiGet('/api/mysql/predictions/visualization', function(data) {
+            if (!data.success) {
+                showToast(data.message || '预测可视化加载失败', 'error');
+                return;
+            }
+            renderIntentPieChart('pred-chart-intent', '购买意向分布', data.intent_distribution);
+            renderThresholdCurveChart('pred-chart-threshold', data.threshold_curve);
+            renderPredictionRadarChart('pred-chart-radar', data.radar);
+            renderBarChart('pred-chart-city', '用户数', data.province_top || [], '#0f766e', true);
+        });
+    }
+
+    function renderThresholdCurveChart(elId, curve) {
+        var chart = getChart(elId);
+        if (!chart) {
+            if (!curve || !curve.thresholds) return renderFallbackEmpty(elId, '暂无阈值曲线数据');
+            return renderFallbackLine(elId, curve.thresholds, [
+                { name: '精确率', data: curve.precision || [], color: '#6366f1' },
+                { name: '召回率', data: curve.recall || [], color: '#0ea5e9' },
+                { name: 'F1分数', data: curve.f1 || [], color: '#f59e0b' }
+            ]);
+        }
+        if (!curve || !curve.thresholds || !curve.thresholds.length) {
+            applyChartOption(chart, { title: { text: '暂无数据', left: 'center', top: 'center', textStyle: { color: '#94a3b8', fontSize: 14 } } });
+            return;
+        }
+        var option = {
+            tooltip: { trigger: 'axis' },
+            legend: { data: ['精确率', '召回率', 'F1分数'], bottom: 0 },
+            grid: { left: 50, right: 30, top: 30, bottom: 50 },
+            xAxis: {
+                type: 'category',
+                name: '阈值',
+                boundaryGap: false,
+                data: curve.thresholds,
+                axisLabel: { color: '#475569' }
+            },
+            yAxis: {
+                type: 'value',
+                name: '分数',
+                min: 0,
+                max: 1,
+                axisLabel: { color: '#475569' }
+            },
+            series: [
+                {
+                    name: '精确率',
+                    type: 'line',
+                    smooth: true,
+                    symbol: 'circle',
+                    data: curve.precision,
+                    itemStyle: { color: '#6366f1' },
+                    lineStyle: { width: 2 }
+                },
+                {
+                    name: '召回率',
+                    type: 'line',
+                    smooth: true,
+                    symbol: 'rect',
+                    data: curve.recall,
+                    itemStyle: { color: '#0ea5e9' },
+                    lineStyle: { width: 2 }
+                },
+                {
+                    name: 'F1分数',
+                    type: 'line',
+                    smooth: true,
+                    symbol: 'triangle',
+                    data: curve.f1,
+                    itemStyle: { color: '#f59e0b' },
+                    lineStyle: { width: 2 },
+                    markLine: {
+                        symbol: ['none', 'none'],
+                        label: { formatter: '当前阈值={c}', color: '#ef4444', fontWeight: 600 },
+                        lineStyle: { color: '#ef4444', type: 'dashed', width: 2 },
+                        data: [{ xAxis: String(curve.current_threshold || 0.5) }]
+                    }
+                }
+            ]
+        };
+        applyChartOption(chart, option);
+    }
+
+    function renderPredictionRadarChart(elId, radar) {
+        var chart = getChart(elId);
+        if (!chart) {
+            if (!radar || !radar.indicators) return renderFallbackEmpty(elId, '雷达数据缺失');
+            var items = radar.indicators.map(function(ind, i) {
+                return { name: ind.name + ' Top30', value: radar.top_users[i] || 0 };
+            });
+            return renderFallbackBar(elId, items, '#ef4444', false);
+        }
+        if (!radar || !radar.indicators || !radar.indicators.length) {
+            applyChartOption(chart, { title: { text: '雷达数据缺失', left: 'center', top: 'center', textStyle: { color: '#94a3b8', fontSize: 14 } } });
+            return;
+        }
+        var option = {
+            tooltip: { trigger: 'item' },
+            legend: { data: ['全体用户', 'Top30用户'], bottom: 0 },
+            radar: {
+                indicator: radar.indicators,
+                radius: '64%',
+                splitNumber: 4,
+                axisName: { color: '#475569', fontSize: 11 },
+                splitArea: { areaStyle: { color: ['rgba(99,102,241,0.04)', 'rgba(14,165,233,0.04)'] } }
+            },
+            series: [{
+                type: 'radar',
+                data: [
+                    {
+                        value: radar.all_users,
+                        name: '全体用户',
+                        areaStyle: { color: 'rgba(59, 130, 246, 0.25)' },
+                        lineStyle: { color: '#3b82f6', width: 2 },
+                        itemStyle: { color: '#3b82f6' }
+                    },
+                    {
+                        value: radar.top_users,
+                        name: 'Top30用户',
+                        areaStyle: { color: 'rgba(239, 68, 68, 0.25)' },
+                        lineStyle: { color: '#ef4444', width: 2 },
+                        itemStyle: { color: '#ef4444' }
+                    }
+                ]
+            }]
+        };
+        applyChartOption(chart, option);
+    }
+
+    function loadCsvPreview() {
+        var filename = document.getElementById('csv-select').value;
+        if (!filename) return;
+
+        apiGet('/api/datasets/' + filename, function(data) {
+            if (data.success && data.data.length > 0) {
+                var keys = Object.keys(data.data[0]);
+                var headHtml = '<tr>';
+                for (var i = 0; i < keys.length; i++) {
+                    headHtml += '<th>' + keys[i] + '</th>';
+                }
+                headHtml += '</tr>';
+                document.getElementById('csv-table-head').innerHTML = headHtml;
+
+                var bodyHtml = '';
+                for (var i = 0; i < data.data.length; i++) {
+                    bodyHtml += '<tr>';
+                    for (var j = 0; j < keys.length; j++) {
+                        bodyHtml += '<td>' + formatCellValue(data.data[i][keys[j]]) + '</td>';
+                    }
+                    bodyHtml += '</tr>';
+                }
+                document.getElementById('csv-table-body').innerHTML = bodyHtml;
+                document.getElementById('csv-info').textContent = '文件: ' + filename + ' | 总行数: ' + data.total_rows + ' | 显示前20行';
+            } else {
+                document.getElementById('csv-table-head').innerHTML = '<tr><th class="text-center text-muted">无数据</th></tr>';
+                document.getElementById('csv-table-body').innerHTML = '<tr><td class="text-center text-muted py-3">-</td></tr>';
+            }
+        });
+    }
+
+    function loadMysqlData() {
+        apiGet('/api/mysql/data', function(data) {
+            if (data.success && data.data.length > 0) {
+                var keys = Object.keys(data.data[0]);
+                var headHtml = '<tr>';
+                for (var i = 0; i < keys.length; i++) {
+                    headHtml += '<th>' + keys[i] + '</th>';
+                }
+                headHtml += '</tr>';
+                document.getElementById('mysql-table-head').innerHTML = headHtml;
+
+                var bodyHtml = '';
+                for (var i = 0; i < data.data.length; i++) {
+                    bodyHtml += '<tr>';
+                    for (var j = 0; j < keys.length; j++) {
+                        bodyHtml += '<td>' + formatCellValue(data.data[i][keys[j]]) + '</td>';
+                    }
+                    bodyHtml += '</tr>';
+                }
+                document.getElementById('mysql-table-body').innerHTML = bodyHtml;
+            } else {
+                document.getElementById('mysql-table-head').innerHTML = '<tr><th class="text-center text-muted">无数据或连接失败</th></tr>';
+                document.getElementById('mysql-table-body').innerHTML = '<tr><td class="text-center text-muted py-3">' + (data.message || '-') + '</td></tr>';
+            }
+        });
+    }
+
+    function loadPredictions() {
+        apiGet('/api/mysql/predictions', function(data) {
+            if (data.success && data.data.length > 0) {
+                var keys = Object.keys(data.data[0]);
+                var headHtml = '<tr>';
+                for (var i = 0; i < keys.length; i++) {
+                    headHtml += '<th>' + keys[i] + '</th>';
+                }
+                headHtml += '</tr>';
+
+                var predHead = document.getElementById('predict-result-head');
+                var predBody = document.getElementById('predict-result-body');
+                var tabHead = document.getElementById('pred-table-head');
+                var tabBody = document.getElementById('pred-table-body');
+
+                if (predHead) predHead.innerHTML = headHtml;
+                if (tabHead) tabHead.innerHTML = headHtml;
+
+                var bodyHtml = '';
+                for (var i = 0; i < data.data.length; i++) {
+                    var rowClass = i < 3 ? ' class="prediction-highlight"' : '';
+                    bodyHtml += '<tr' + rowClass + '>';
+                    for (var j = 0; j < keys.length; j++) {
+                        var cellValue = data.data[i][keys[j]];
+                        if (keys[j] === 'purchase_intent_prob') cellValue = formatFour(cellValue);
+                        bodyHtml += '<td>' + formatCellValue(cellValue) + '</td>';
+                    }
+                    bodyHtml += '</tr>';
+                }
+                if (predBody) predBody.innerHTML = bodyHtml;
+                if (tabBody) tabBody.innerHTML = bodyHtml;
+            } else {
+                var msg = data.message || '无数据';
+                var emptyHead = '<tr><th class="text-center text-muted">无数据</th></tr>';
+                var emptyBody = '<tr><td class="text-center text-muted py-3">' + msg + '</td></tr>';
+                var predHead = document.getElementById('predict-result-head');
+                var predBody = document.getElementById('predict-result-body');
+                var tabHead = document.getElementById('pred-table-head');
+                var tabBody = document.getElementById('pred-table-body');
+                if (predHead) predHead.innerHTML = emptyHead;
+                if (predBody) predBody.innerHTML = emptyBody;
+                if (tabHead) tabHead.innerHTML = emptyHead;
+                if (tabBody) tabBody.innerHTML = emptyBody;
+            }
+        });
+    }
+
+    function downloadPredictions() {
+        window.open('/api/mysql/predictions', '_blank');
+    }
+
+    // ============================================================
+    // Task Polling
+    // ============================================================
+    function startTaskPolling(taskId, onComplete) {
+        if (currentTaskPolling) clearInterval(currentTaskPolling);
+
+        var pollFn = function() {
+            apiGet('/api/tasks/' + taskId, function(data) {
+                if (data.success && data.task) {
+                    var task = data.task;
+                    updateLogForTask(task);
+                    if (task.status !== 'running') {
+                        clearInterval(currentTaskPolling);
+                        currentTaskPolling = null;
+                        showToast(task.message, task.status === 'success' ? 'success' : 'error');
+                        if (onComplete) onComplete();
+                    }
+                }
+            });
+        };
+        pollFn();
+        currentTaskPolling = setInterval(pollFn, 2000);
+    }
+
+    function updateLogForTask(task) {
+        var logEl = null;
+        var statusEl = null;
+
+        if (task.type === 'pipeline') {
+            logEl = document.getElementById('pipeline-log');
+            statusEl = document.getElementById('pipeline-status-display');
+        } else if (task.type === 'train') {
+            logEl = document.getElementById('train-log');
+            statusEl = document.getElementById('train-status-display');
+        } else if (task.type === 'predict') {
+            logEl = document.getElementById('predict-log');
+            statusEl = document.getElementById('predict-status-display');
+        } else if (task.type === 'evaluate') {
+            logEl = document.getElementById('evaluate-log');
+            statusEl = document.getElementById('evaluate-status-display');
+        }
+
+        if (logEl && task.log) {
+            logEl.textContent = task.log;
+            logEl.scrollTop = logEl.scrollHeight;
+        }
+        if (statusEl) {
+            statusEl.innerHTML = formatStatus(task.status) +
+                '<br><small class="text-muted">' + task.message + '</small>';
+        }
+        if (task.type === 'pipeline') {
+            updatePipelineSteps(task);
+        }
+    }
+
+    // ============================================================
+    // Pipeline
+    // ============================================================
+    function setPipelineStepBadge(stepNo, state) {
+        var badge = document.getElementById('pipeline-step' + stepNo);
+        if (!badge) return;
+
+        var textMap = {
+            pending: '等待中',
+            running: '运行中',
+            success: '已完成',
+            failed: '失败'
+        };
+        var classMap = {
+            pending: 'status-badge status-badge-pending',
+            running: 'status-badge status-badge-running',
+            success: 'status-badge status-badge-success',
+            failed: 'status-badge status-badge-failed'
+        };
+
+        badge.className = classMap[state] || classMap.pending;
+        badge.textContent = textMap[state] || textMap.pending;
+    }
+
+    function setPipelineStepVisual(stepNo, state) {
+        var step = document.getElementById('pipeline-step-' + stepNo);
+        if (!step) return;
+        step.classList.remove('completed', 'running', 'failed');
+        if (state === 'success') step.classList.add('completed');
+        if (state === 'running') step.classList.add('running');
+        if (state === 'failed') step.classList.add('failed');
+    }
+
+    function detectPipelineCurrentStep(logText) {
+        logText = logText || '';
+        var currentStep = 0;
+        if (logText.indexOf('【第一步】') >= 0 || logText.indexOf('读取 CSV') >= 0) currentStep = 1;
+        if (logText.indexOf('【第二步】') >= 0 || logText.indexOf('上传数据到 HDFS') >= 0) currentStep = 2;
+        if (logText.indexOf('【第三步】') >= 0 || logText.indexOf('Hive 建库建表') >= 0) currentStep = 3;
+        if (logText.indexOf('Hive 表') >= 0 && logText.indexOf('创建完成') >= 0) currentStep = 4;
+        if (logText.indexOf('【第四步】') >= 0 || logText.indexOf('Hive 数据预处理') >= 0) currentStep = 5;
+        if (logText.indexOf('【第五步】') >= 0 || logText.indexOf('结果导入 MySQL') >= 0) currentStep = 6;
+        return currentStep;
+    }
+
+    function updatePipelineProgress(percent, visible) {
+        var progress = document.getElementById('pipeline-progress');
+        var fill = document.getElementById('pipeline-progress-fill');
+        if (!progress || !fill) return;
+        progress.style.display = visible ? 'block' : 'none';
+        fill.style.width = percent + '%';
+    }
+
+    function resetPipelineSteps() {
+        for (var i = 1; i <= 6; i++) {
+            setPipelineStepBadge(i, 'pending');
+            setPipelineStepVisual(i, 'pending');
+        }
+        updatePipelineProgress(0, false);
+    }
+
+    function updatePipelineSteps(task) {
+        var status = task.status;
+        var logText = task.log || '';
+        var currentStep = detectPipelineCurrentStep(logText);
+
+        if (status === 'success') {
+            for (var i = 1; i <= 6; i++) {
+                setPipelineStepBadge(i, 'success');
+                setPipelineStepVisual(i, 'success');
+            }
+            updatePipelineProgress(100, true);
+            return;
+        }
+
+        if (status === 'failed') {
+            var failedStep = currentStep || 1;
+            for (var j = 1; j <= 6; j++) {
+                if (j < failedStep) {
+                    setPipelineStepBadge(j, 'success');
+                    setPipelineStepVisual(j, 'success');
+                } else if (j === failedStep) {
+                    setPipelineStepBadge(j, 'failed');
+                    setPipelineStepVisual(j, 'failed');
+                } else {
+                    setPipelineStepBadge(j, 'pending');
+                    setPipelineStepVisual(j, 'pending');
+                }
+            }
+            updatePipelineProgress(Math.max((failedStep - 1) * 16.7, 8), true);
+            return;
+        }
+
+        if (status === 'running') {
+            var runningStep = currentStep || 1;
+            for (var k = 1; k <= 6; k++) {
+                if (k < runningStep) {
+                    setPipelineStepBadge(k, 'success');
+                    setPipelineStepVisual(k, 'success');
+                } else if (k === runningStep) {
+                    setPipelineStepBadge(k, 'running');
+                    setPipelineStepVisual(k, 'running');
+                } else {
+                    setPipelineStepBadge(k, 'pending');
+                    setPipelineStepVisual(k, 'pending');
+                }
+            }
+            updatePipelineProgress(Math.max((runningStep - 1) * 16.7 + 8, 8), true);
+            return;
+        }
+
+        resetPipelineSteps();
+    }
+
+    function loadPipelineStatus() {
+        apiGet('/api/pipeline/status', function(data) {
+            var display = document.getElementById('pipeline-status-display');
+            if (data.success && data.status && data.status.status !== 'idle') {
+                display.innerHTML = formatStatus(data.status.status) +
+                    '<br><small class="text-muted">' + data.status.message + '</small>';
+                if (data.status.log) {
+                    document.getElementById('pipeline-log').textContent = data.status.log;
+                }
+                updatePipelineSteps(data.status);
+                // Update animated border
+                var card = document.getElementById('pipeline-status-card');
+                if (data.status.status === 'running') {
+                    card.classList.add('active');
+                } else {
+                    card.classList.remove('active');
+                }
+            } else {
+                display.innerHTML = '<span class="status-badge status-badge-idle">未运行</span>';
+                document.getElementById('pipeline-status-card').classList.remove('active');
+                resetPipelineSteps();
+            }
+        });
+    }
+
+    function runPipeline() {
+        if (!confirm('确定要运行数据管道吗？这将执行 CSV -> HDFS -> Hive -> 数据预处理 -> MySQL 的完整流程。')) return;
+
+        document.getElementById('pipeline-log').textContent = '启动管道...\n';
+        resetPipelineSteps();
+        setPipelineStepBadge(1, 'running');
+        setPipelineStepVisual(1, 'running');
+        updatePipelineProgress(10, true);
+        apiPost('/api/pipeline/run', {}, function(data) {
+            if (data.success) {
+                showToast('管道已启动', 'success');
+                document.getElementById('pipeline-status-card').classList.add('active');
+                startTaskPolling(data.task_id);
+            } else {
+                showToast(data.message || '启动失败', 'error');
+            }
+        });
+    }
+
+    // ============================================================
+    // Training
+    // ============================================================
+    function loadTrainStatus() {
+        apiGet('/api/train/status', function(data) {
+            var display = document.getElementById('train-status-display');
+            if (data.success && data.status && data.status.status !== 'idle') {
+                display.innerHTML = formatStatus(data.status.status) +
+                    '<br><small class="text-muted">' + data.status.message + '</small>';
+                if (data.status.log) {
+                    document.getElementById('train-log').textContent = data.status.log;
+                }
+                var card = document.getElementById('train-status-card');
+                if (data.status.status === 'running') {
+                    card.classList.add('active');
+                } else {
+                    card.classList.remove('active');
+                }
+            } else {
+                display.innerHTML = '<span class="status-badge status-badge-idle">未运行</span>';
+                document.getElementById('train-status-card').classList.remove('active');
+            }
+        });
+    }
+
+    function runTrain() {
+        if (!confirm('确定要开始模型训练吗？')) return;
+
+        document.getElementById('train-log').textContent = '启动训练...\n';
+        apiPost('/api/train/run', {}, function(data) {
+            if (data.success) {
+                showToast('训练已启动', 'success');
+                document.getElementById('train-status-card').classList.add('active');
+                startTaskPolling(data.task_id);
+            } else {
+                showToast(data.message || '启动失败', 'error');
+            }
+        });
+    }
+
+    // ============================================================
+    // Prediction
+    // ============================================================
+    function loadPredictStatus() {
+        apiGet('/api/predict/status', function(data) {
+            var display = document.getElementById('predict-status-display');
+            if (data.success && data.status && data.status.status !== 'idle') {
+                display.innerHTML = formatStatus(data.status.status) +
+                    '<br><small class="text-muted">' + data.status.message + '</small>';
+                if (data.status.log) {
+                    document.getElementById('predict-log').textContent = data.status.log;
+                }
+                var card = document.getElementById('predict-status-card');
+                if (data.status.status === 'running') {
+                    card.classList.add('active');
+                } else {
+                    card.classList.remove('active');
+                }
+            } else {
+                display.innerHTML = '<span class="status-badge status-badge-idle">未运行</span>';
+                document.getElementById('predict-status-card').classList.remove('active');
+            }
+        });
+    }
+
+    function runPredict() {
+        if (!confirm('确定要开始模型预测吗？')) return;
+
+        document.getElementById('predict-log').textContent = '启动预测...\n';
+        apiPost('/api/predict/run', {}, function(data) {
+            if (data.success) {
+                showToast('预测已启动', 'success');
+                document.getElementById('predict-status-card').classList.add('active');
+                startTaskPolling(data.task_id, function() { loadPredictions(); });
+            } else {
+                showToast(data.message || '启动失败', 'error');
+            }
+        });
+    }
+
+    // ============================================================
+    // Evaluation
+    // ============================================================
+    function loadEvaluateStatus() {
+        apiGet('/api/evaluate/status', function(data) {
+            var display = document.getElementById('evaluate-status-display');
+            if (data.success && data.status && data.status.status !== 'idle') {
+                display.innerHTML = formatStatus(data.status.status) +
+                    '<br><small class="text-muted">' + data.status.message + '</small>';
+                if (data.status.log) {
+                    document.getElementById('evaluate-log').textContent = data.status.log;
+                }
+                var card = document.getElementById('evaluate-status-card');
+                if (data.status.status === 'running') {
+                    card.classList.add('active');
+                } else {
+                    card.classList.remove('active');
+                }
+            } else {
+                display.innerHTML = '<span class="status-badge status-badge-idle">未运行</span>';
+                document.getElementById('evaluate-status-card').classList.remove('active');
+            }
+        });
+    }
+
+    function runEvaluate() {
+        if (!confirm('确定要开始模型评估吗？')) return;
+
+        document.getElementById('evaluate-log').textContent = '启动评估...\n';
+        apiPost('/api/evaluate/run', {}, function(data) {
+            if (data.success) {
+                showToast('评估已启动', 'success');
+                document.getElementById('evaluate-status-card').classList.add('active');
+                startTaskPolling(data.task_id, function() {
+                    loadEvaluateMetrics();
+                    loadEvaluateChart();
+                });
+            } else {
+                showToast(data.message || '启动失败', 'error');
+            }
+        });
+    }
+
+    function loadEvaluateMetrics() {
+        apiGet('/api/evaluate/metrics', function(data) {
+            if (data.success && data.data.length > 0) {
+                var metrics = {};
+                for (var i = 0; i < data.data.length; i++) {
+                    var row = data.data[i];
+                    var metric = (row['Metric'] || row['metric'] || '').toLowerCase();
+                    var rawValue = row['Score'] || row['score'] || row['Value'] || row['value'] || '-';
+                    var value = rawValue === '-' ? '-' : formatFour(rawValue);
+                    if (metric.indexOf('accuracy') >= 0) { document.getElementById('metric-accuracy').textContent = value; metrics.accuracy = value; }
+                    if (metric.indexOf('precision') >= 0) { document.getElementById('metric-precision').textContent = value; metrics.precision = value; }
+                    if (metric.indexOf('recall') >= 0) { document.getElementById('metric-recall').textContent = value; metrics.recall = value; }
+                    if (metric.indexOf('f1') >= 0) { document.getElementById('metric-f1').textContent = value; metrics.f1 = value; }
+                    if (metric.indexOf('auc') >= 0) { document.getElementById('metric-auc').textContent = value; metrics.auc = value; }
+                }
+            }
+        });
+    }
+
+    function loadEvaluateChart() {
+        var img = document.getElementById('evaluate-chart-img');
+        var placeholder = document.getElementById('evaluate-chart-placeholder');
+        var timestamp = new Date().getTime();
+        img.src = '/api/evaluate/chart?t=' + timestamp;
+        img.onload = function() {
+            img.classList.remove('d-none');
+            placeholder.classList.add('d-none');
+        };
+        img.onerror = function() {
+            img.classList.add('d-none');
+            placeholder.classList.remove('d-none');
+            placeholder.textContent = '图表文件未找到，请先运行评估。';
+        };
+    }
+
+    function downloadMetrics() {
+        window.open('/api/evaluate/metrics', '_blank');
+    }
+
+    // ============================================================
+    // Environment
+    // ============================================================
+    function loadEnvInfo() {
+        apiGet('/api/env', function(data) {
+            document.getElementById('env-python').textContent = data.python_version || '-';
+            document.getElementById('env-hadoop').textContent = data.hadoop_status || '-';
+            document.getElementById('env-hive').textContent = data.hive_version || '-';
+            document.getElementById('env-mysql').textContent = data.mysql_status || '-';
+            document.getElementById('env-pip-list').textContent = data.pip_packages || '-';
+        });
+    }
+
+    function installPackage() {
+        var name = document.getElementById('install-package-name').value.trim();
+        if (!name) {
+            showToast('请输入包名称', 'error');
+            return;
+        }
+        document.getElementById('install-result').innerHTML = '<span class="refreshing-indicator"><span class="spinner-gradient"></span> 安装中...</span>';
+        apiPost('/api/env/install', { package: name }, function(data) {
+            if (data.success) {
+                showToast('安装任务已启动: ' + name, 'success');
+                document.getElementById('install-result').innerHTML = '<span style="color:#10b981;font-size:0.82rem;font-weight:600;">已启动</span>';
+                startTaskPolling(data.task_id, function() { loadEnvInfo(); });
+            } else {
+                showToast(data.message || '安装失败', 'error');
+                document.getElementById('install-result').innerHTML = '<span style="color:#ef4444;font-size:0.82rem;font-weight:600;">失败</span>';
+            }
+        });
+    }
+
+    // ============================================================
+    // Clock
+    // ============================================================
+    function updateClock() {
+        var now = new Date();
+        var str = now.getFullYear() + '-' +
+            String(now.getMonth() + 1).padStart(2, '0') + '-' +
+            String(now.getDate()).padStart(2, '0') + ' ' +
+            String(now.getHours()).padStart(2, '0') + ':' +
+            String(now.getMinutes()).padStart(2, '0') + ':' +
+            String(now.getSeconds()).padStart(2, '0');
+        document.getElementById('current-time').textContent = str;
+    }
+
+    // ============================================================
+    // Init
+    // ============================================================
+    (function init() {
+        updateClock();
+        setInterval(updateClock, 1000);
+        refreshDashboard();
+
+        // Handle window resize for tab indicator
+        window.addEventListener('resize', function() {
+            if (currentPage === 'data') {
+                updateTabIndicator(document.getElementById('dataTabs'), document.querySelector('#dataTabs .tab-link.active'));
+            }
+            resizeAllCharts();
+        });
+    })();
+    </script>
+</body>
+</html>

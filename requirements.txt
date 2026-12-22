@@ -1,0 +1,9 @@
+# 电商用户购买意向预测系统 - Python 依赖
+# 安装：pip install -r requirements.txt
+pandas>=1.5
+numpy>=1.23
+scikit-learn>=1.2
+PyMySQL>=1.0
+Flask>=2.2
+matplotlib>=3.6
+seaborn>=0.12

@@ -1,0 +1,159 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>基于大数据的电商用户购买意向预测系统 — 项目报告</title>
+  <style>
+    :root {
+      --bg: #f7f8fa;
+      --ink: #1f2430;
+      --muted: #5b6472;
+      --rule: #e4e8ee;
+      --accent: #2563eb;
+      --accent2: #7c3aed;
+      --card: #ffffff;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; }
+    body {
+      font-family: -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.8;
+      padding: 2rem 1rem;
+    }
+    article.page { max-width: 880px; margin: 0 auto; }
+    header {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      border-radius: 16px;
+      padding: 2.5rem 2rem;
+      margin-bottom: 2rem;
+    }
+    header h1 { font-size: 1.9rem; line-height: 1.4; margin-bottom: .6rem; }
+    header p { opacity: .9; font-size: .95rem; }
+    .meta { margin-top: 1.2rem; font-size: .85rem; opacity: .85; display: flex; gap: 1.5rem; flex-wrap: wrap; }
+    section.card {
+      background: var(--card);
+      border: 1px solid var(--rule);
+      border-radius: 12px;
+      padding: 1.8rem 2rem;
+      margin-bottom: 1.5rem;
+    }
+    h2 { font-size: 1.25rem; margin-bottom: 1rem; color: var(--accent); border-left: 4px solid var(--accent); padding-left: .7rem; }
+    h3 { font-size: 1.05rem; margin: 1.2rem 0 .5rem; }
+    p, li { color: var(--ink); }
+    .muted { color: var(--muted); }
+    ul { padding-left: 1.4rem; }
+    li { margin-bottom: .4rem; }
+    table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: .92rem; }
+    th, td { border: 1px solid var(--rule); padding: .55rem .7rem; text-align: left; }
+    th { background: #f1f4f9; font-weight: 600; }
+    .tag { display: inline-block; background: #eef2ff; color: var(--accent); border-radius: 999px; padding: .1rem .7rem; font-size: .8rem; margin-right: .4rem; }
+    .highlight { color: var(--accent); font-weight: 700; }
+    footer { text-align: center; color: var(--muted); font-size: .85rem; margin-top: 2rem; }
+    code { background: #f1f4f9; border-radius: 4px; padding: .1rem .4rem; font-size: .88em; color: #c026d3; }
+  </style>
+</head>
+<body>
+  <article class="page">
+    <header>
+      <h1>基于大数据的电商用户购买意向预测系统</h1>
+      <p>融合 HDFS + Hive + MySQL 全链路数据处理与机器学习建模的端到端方案</p>
+      <div class="meta">
+        <span>技术栈：Python / Hadoop / Hive / MySQL / scikit-learn / Flask / ECharts</span>
+        <span>数据规模：5,000 用户 · 30,000 行为日志 · 15,000 订单</span>
+      </div>
+    </header>
+
+    <section class="card">
+      <h2>一、项目概述</h2>
+      <p>电商行业用户行为数据海量，但购买转化率普遍偏低。传统规则引擎只能依据简单统计规则做推荐，难以捕捉用户的隐性购买意向。本项目构建了一条从数据采集、分布式存储、数仓加工、特征工程到机器学习建模、再到 Web 可视化展示的完整数据闭环，用于预测用户的购买意向，辅助精准营销。</p>
+    </section>
+
+    <section class="card">
+      <h2>二、系统架构</h2>
+      <p>系统分为六层，形成端到端的数据闭环：</p>
+      <ul>
+        <li><span class="tag">第1层</span><strong>CSV 数据源</strong>：6 张核心数据表（users / products / user_behaviors / orders / user_features / product_features）</li>
+        <li><span class="tag">第2层</span><strong>HDFS 分布式存储</strong>：每张表一个独立目录，副本容错</li>
+        <li><span class="tag">第3层</span><strong>Hive 数据仓库</strong>：外部表 + SQL 级离线分析</li>
+        <li><span class="tag">第4层</span><strong>特征工程</strong>：聚合出 14 维建模特征</li>
+        <li><span class="tag">第5层</span><strong>机器学习建模</strong>：逻辑回归</li>
+        <li><span class="tag">第6层</span><strong>Web 可视化</strong>：Flask + ECharts</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>三、数据说明</h2>
+      <table>
+        <tr><th>数据表</th><th>记录数</th><th>说明</th></tr>
+        <tr><td>users</td><td>5,000</td><td>用户基础信息（年龄、性别、地域、账户余额、信用分）</td></tr>
+        <tr><td>user_features</td><td>5,000</td><td>用户画像统计（消费层级、会员等级、行为计数）</td></tr>
+        <tr><td>user_behaviors</td><td>30,000</td><td>行为日志（浏览/点击/加购/收藏 + 时间戳 + 停留时长）</td></tr>
+        <tr><td>orders</td><td>15,000</td><td>订单明细（实付金额、订单状态、支付方式）</td></tr>
+        <tr><td>products / product_features</td><td>2,000</td><td>商品信息与商品特征</td></tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>四、数据处理流程</h2>
+      <p class="muted">CSV → HDFS → Hive → MySQL</p>
+      <ol style="padding-left:1.4rem">
+        <li>CSV 数据集上传至 HDFS，每张表一个独立目录</li>
+        <li>在 Hive 中建外部表（跳过表头、TEXTFILE 格式）</li>
+        <li>通过 Hive SQL 完成预处理与特征聚合</li>
+        <li>导出结果并经 <code>LOAD DATA LOCAL INFILE</code> 批量导入 MySQL</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>五、特征工程与标签构建</h2>
+      <h3>14 维建模特征（三大类）</h3>
+      <table>
+        <tr><th>类别</th><th>特征</th><th>来源</th></tr>
+        <tr><td>人口统计（6）</td><td>age, gender, province, city, account_balance, credit_score</td><td>users</td></tr>
+        <tr><td>消费画像（3）</td><td>total_spent, completed_orders, order_cnt</td><td>user_features / orders</td></tr>
+        <tr><td>历史行为（5）</td><td>browse_cnt, click_cnt, cart_cnt, fav_cnt, avg_dur</td><td>user_behaviors 聚合</td></tr>
+      </table>
+      <h3>代理标签（自监督）</h3>
+      <p>数据集无显式「购买意向」标签，采用时间窗口切分 + 行为代理策略：以全量行为时间的最大值为基准，将最近 <code>SPLIT_DAY = 15</code> 天内的行为视为「未来」；若用户在此期间发生<strong>加购或收藏</strong>行为，则标记 <code>label = 1</code>，否则为 0。标签分布约为 <span class="highlight">80.5% 无意向 / 19.5% 有意向</span>。</p>
+      <p class="muted">关键纪律：历史行为特征只用「15 天之前」的行为，标签只用「近 15 天」的行为，严格避免「用未来预测未来」的数据穿越（标签泄漏）。</p>
+    </section>
+
+    <section class="card">
+      <h2>六、模型训练与评估</h2>
+      <p>模型采用逻辑回归（<code>C=100</code>，<code>class_weight='balanced'</code>，<code>solver='liblinear'</code>），特征经 StandardScaler 标准化、类别变量经 LabelEncoder 编码。训练/测试按 7:3 分层抽样（<code>random_state=42</code>），取默认阈值 0.5 进行评估。</p>
+      <table>
+        <tr><th>指标</th><th>结果</th></tr>
+        <tr><td>AUC</td><td><span class="highlight">75.3%</span></td></tr>
+        <tr><td>Accuracy 准确率</td><td>68.7%</td></tr>
+        <tr><td>Precision 精确率</td><td>33.9%</td></tr>
+        <tr><td>Recall 召回率</td><td>64.0%</td></tr>
+        <tr><td>F1 Score</td><td>44.3%</td></tr>
+        <tr><td>交叉验证 F1（5 折）</td><td>47.5% ± 2.5%</td></tr>
+      </table>
+      <p class="muted">类别不平衡（正样本约 19.5%）场景下以 AUC 为主要评价指标，AUC 75.3% 表明模型对代理标签具备较好的区分能力；精确率相比 19.5% 的基准率提升约 1.7 倍。</p>
+    </section>
+
+    <section class="card">
+      <h2>七、可视化平台</h2>
+      <p>基于 Flask 后端 + ECharts 前端，提供四大功能模块：</p>
+      <ul>
+        <li><strong>数据管理</strong>：CSV 预览、HDFS 文件管理、Hive 表浏览</li>
+        <li><strong>数据处理</strong>：6 步流水线可视化与实时日志监控</li>
+        <li><strong>模型评估</strong>：ROC 曲线、混淆矩阵、特征重要性展示</li>
+        <li><strong>数据展示</strong>：CSV 分析、MySQL 特征表、预测结果可视化</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>八、总结与展望</h2>
+      <p>本项目完成了 HDFS → Hive → MySQL 的全链路数据流水线、14 维特征工程与 AUC 75.3% 的购买意向预测模型，并交付了完整的 Web 可视化平台。后续可向 XGBoost/LightGBM 集成模型、时序特征、实时数据流（Kafka + Spark Streaming）与模型服务化方向继续演进。</p>
+    </section>
+
+    <footer>基于大数据的电商用户购买意向预测系统 · 课程设计项目报告</footer>
+  </article>
+</body>
+</html>
