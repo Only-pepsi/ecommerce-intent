@@ -160,7 +160,7 @@
 - 大数据集群侧：CentOS 7 + Hadoop(HDFS) + Hive + MySQL
 
 ```bash
-# 在项目根目录执行（依赖清单见 ../requirements.txt）
+# 在项目根目录执行（依赖清单见 requirements.txt）
 pip install -r requirements.txt
 ```
 
@@ -203,23 +203,26 @@ python app.py
 ## 七、目录结构
 
 ```
-源代码/
+.
 ├── README.md                        # 本文件
-├── config.py                        # 统一配置（环境变量注入）
-├── data_pipeline.py                 # ETL 全流程（CSV→HDFS→Hive→MySQL）
-├── model_common.py                  # 公共特征/预处理模块
-├── train_model.py                   # 训练
-├── evaluate_model.py                # 评估
-├── predict_model.py                 # 预测
-├── local_pipeline.py                # 本地端到端复现（核心证据）
-├── app.py                           # Flask Web 平台
-├── templates/index.html             # 前端单页（8 页面）
-├── static/css/style.css             # 样式
-├── ecommerce-report/                # 项目报告页（HTML）
-└── *.csv / *.pkl / *.png            # 运行产物
+├── requirements.txt                 # Python 依赖
+├── 数据源/                          # 6 张 CSV 原始数据
+└── 源代码/
+    ├── config.py                    # 统一配置（环境变量注入）
+    ├── data_pipeline.py             # ETL 全流程（CSV→HDFS→Hive→MySQL）
+    ├── model_common.py              # 公共特征/预处理模块
+    ├── train_model.py               # 训练
+    ├── evaluate_model.py            # 评估
+    ├── predict_model.py             # 预测
+    ├── local_pipeline.py            # 本地端到端复现（核心证据）
+    ├── app.py                       # Flask Web 平台
+    ├── templates/index.html         # 前端单页（8 页面）
+    ├── static/css/style.css         # 样式
+    ├── ecommerce-report/            # 项目报告页（HTML）
+    └── *.csv / *.pkl / *.png        # 运行产物
 ```
 
-数据源位于上级目录 `../数据源/`（6 张 CSV）。
+数据源位于仓库根目录的 `数据源/`（6 张 CSV）。
 
 ---
 
@@ -237,7 +240,7 @@ Accuracy 会被多数类主导；AUC 衡量的是排序能力（正样本排在�
 **Q4：为什么用逻辑回归而不是复杂模型？**
 业务场景可解释性优先（能讲清每个特征权重），且数据量（5000 用户）下逻辑回归足够稳健，避免过拟合。
 
-> 更完整的讲解见 `ecommerce-report/ecommerce-report.html`。
+> 更完整的讲解见 `源代码/ecommerce-report/ecommerce-report.html`。
 
 ---
 
